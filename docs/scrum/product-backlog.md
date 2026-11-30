@@ -241,6 +241,7 @@ Story points: **3** · Priority: **Must** · Planned sprint: **2**
 
 ### Tasks
 - US-12: DB - borrow_requests table with end_after_start check (migration)
+- US-12: DB - trigger refusing requests for own or unavailable items (migration)
 - US-12: API - create request server action
 - US-12: UI - date range form on item page
 - US-12: Test - unit tests for date range validation
@@ -277,6 +278,7 @@ Story points: **3** · Priority: **Must** · Planned sprint: **2**
 - [ ] AC4: Given I am the borrower, then I cannot approve my own request.
 
 ### Tasks
+- US-14: DB - trigger enforcing who may change a request's status (migration)
 - US-14: API - status transition rules (domain module)
 - US-14: API - approve / reject server action
 - US-14: UI - approve and reject buttons

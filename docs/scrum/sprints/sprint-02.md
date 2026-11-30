@@ -27,11 +27,13 @@ One task = one branch = one PR. Assign each task to exactly one person.
 | Task | Owner | Branch | Status |
 |---|---|---|---|
 | US-12: DB - borrow_requests table with end_after_start check (migration) | | `feature/US-12-db-borrow-requests-table-with` | Todo |
+| US-12: DB - trigger refusing requests for own or unavailable items (migration) | | `feature/US-12-db-trigger-refusing-requests` | Todo |
 | US-12: API - create request server action | | `feature/US-12-api-create-request-server` | Todo |
 | US-12: UI - date range form on item page | | `feature/US-12-ui-date-range-form` | Todo |
 | US-12: Test - unit tests for date range validation | | `feature/US-12-test-unit-tests-for` | Todo |
 | US-13: API - incoming requests query | | `feature/US-13-api-incoming-requests-query` | Todo |
 | US-13: UI - requests page - incoming tab | | `feature/US-13-ui-requests-page` | Todo |
+| US-14: DB - trigger enforcing who may change a request's status (migration) | | `feature/US-14-db-trigger-enforcing-who` | Todo |
 | US-14: API - status transition rules (domain module) | | `feature/US-14-api-status-transition-rules` | Todo |
 | US-14: API - approve / reject server action | | `feature/US-14-api-approve-reject` | Todo |
 | US-14: UI - approve and reject buttons | | `feature/US-14-ui-approve-and-reject` | Todo |
@@ -60,3 +62,11 @@ Use [the template](../templates/sprint-review.md).
 
 ## Retrospective
 Use [the template](../templates/retrospective.md).
+
+## Refinement notes (before planning)
+- The starter RLS policy *"Borrowers and lenders can update their requests"* lets either party
+  write any status, so a borrower could approve their own request by calling the API directly.
+  Checking it only in the app is not enough (the publishable key is public).
+  **Added tasks:** `US-14: DB - trigger enforcing who may change a request's status` and
+  `US-12: DB - trigger refusing requests for own or unavailable items`. Points unchanged
+  (the PO and team agreed it is part of the existing acceptance criteria).

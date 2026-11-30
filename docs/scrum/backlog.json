@@ -4,17 +4,37 @@
     {
       "number": 1,
       "goal": "A neighbour can create an account, list an item, and other people can find it.",
-      "stories": ["US-01", "US-02", "US-04", "US-05", "US-08", "US-11"]
+      "stories": [
+        "US-01",
+        "US-02",
+        "US-04",
+        "US-05",
+        "US-08",
+        "US-11"
+      ]
     },
     {
       "number": 2,
       "goal": "A borrower can ask for an item for specific dates and the lender can say yes or no, without double bookings.",
-      "stories": ["US-12", "US-13", "US-14", "US-16", "US-15"]
+      "stories": [
+        "US-12",
+        "US-13",
+        "US-14",
+        "US-16",
+        "US-15"
+      ]
     },
     {
       "number": 3,
       "goal": "Close the lending loop (returns) and make listings easy to manage and find.",
-      "stories": ["US-17", "US-03", "US-06", "US-07", "US-09", "US-10"]
+      "stories": [
+        "US-17",
+        "US-03",
+        "US-06",
+        "US-07",
+        "US-09",
+        "US-10"
+      ]
     }
   ],
   "stories": [
@@ -33,10 +53,22 @@
         "Given my account is created, then a profile with my display name exists."
       ],
       "tasks": [
-        ["DB", "profile created by trigger on sign-up (migration)"],
-        ["API", "sign-up server action with validation"],
-        ["UI", "sign-up page and form errors"],
-        ["Test", "unit tests for sign-up validation"]
+        [
+          "DB",
+          "profile created by trigger on sign-up (migration)"
+        ],
+        [
+          "API",
+          "sign-up server action with validation"
+        ],
+        [
+          "UI",
+          "sign-up page and form errors"
+        ],
+        [
+          "Test",
+          "unit tests for sign-up validation"
+        ]
       ]
     },
     {
@@ -53,10 +85,22 @@
         "Given I open a page that needs an account while signed out, then I am sent to the login page and returned to that page after logging in."
       ],
       "tasks": [
-        ["API", "login server action"],
-        ["UI", "login page and header user menu"],
-        ["API", "requireUser() helper with redirect back"],
-        ["Test", "unit tests for redirect target sanitising"]
+        [
+          "API",
+          "login server action"
+        ],
+        [
+          "UI",
+          "login page and header user menu"
+        ],
+        [
+          "API",
+          "requireUser() helper with redirect back"
+        ],
+        [
+          "Test",
+          "unit tests for redirect target sanitising"
+        ]
       ]
     },
     {
@@ -73,9 +117,18 @@
         "Given I am another user, then I cannot change someone else's profile (enforced by Row Level Security)."
       ],
       "tasks": [
-        ["API", "update profile server action"],
-        ["UI", "profile page with form"],
-        ["Test", "unit tests for profile validation"]
+        [
+          "API",
+          "update profile server action"
+        ],
+        [
+          "UI",
+          "profile page with form"
+        ],
+        [
+          "Test",
+          "unit tests for profile validation"
+        ]
       ]
     },
     {
@@ -91,8 +144,14 @@
         "Given I have logged out, when I open \"My items\", then I am sent to the login page."
       ],
       "tasks": [
-        ["API", "logout server action"],
-        ["UI", "log out button in header"]
+        [
+          "API",
+          "logout server action"
+        ],
+        [
+          "UI",
+          "log out button in header"
+        ]
       ]
     },
     {
@@ -110,10 +169,22 @@
         "Given I am signed out, when I open \"List an item\", then I am sent to the login page."
       ],
       "tasks": [
-        ["DB", "items table, categories seed and item-photos bucket (migrations)"],
-        ["API", "create item server action with photo upload"],
-        ["UI", "new item form"],
-        ["Test", "unit tests for item and photo validation"]
+        [
+          "DB",
+          "items table, categories seed and item-photos bucket (migrations)"
+        ],
+        [
+          "API",
+          "create item server action with photo upload"
+        ],
+        [
+          "UI",
+          "new item form"
+        ],
+        [
+          "Test",
+          "unit tests for item and photo validation"
+        ]
       ]
     },
     {
@@ -130,9 +201,18 @@
         "Given I do not own an item, then I see no edit or delete controls and the database refuses the change."
       ],
       "tasks": [
-        ["API", "update and delete item server actions"],
-        ["UI", "edit item page and delete confirmation"],
-        ["Test", "manual RLS check with a second account"]
+        [
+          "API",
+          "update and delete item server actions"
+        ],
+        [
+          "UI",
+          "edit item page and delete confirmation"
+        ],
+        [
+          "Test",
+          "manual RLS check with a second account"
+        ]
       ]
     },
     {
@@ -148,8 +228,14 @@
         "Given an item is unavailable, when I mark it available again, then borrowers can request it again."
       ],
       "tasks": [
-        ["API", "toggle availability server action"],
-        ["UI", "availability toggle on My items and item page"]
+        [
+          "API",
+          "toggle availability server action"
+        ],
+        [
+          "UI",
+          "availability toggle on My items and item page"
+        ]
       ]
     },
     {
@@ -165,8 +251,14 @@
         "Given no items exist, then I see a friendly empty state with a link to list an item."
       ],
       "tasks": [
-        ["API", "items query with category and owner name"],
-        ["UI", "home page item grid and empty state"]
+        [
+          "API",
+          "items query with category and owner name"
+        ],
+        [
+          "UI",
+          "home page item grid and empty state"
+        ]
       ]
     },
     {
@@ -183,9 +275,18 @@
         "Given I search, then the search term is kept in the URL so I can share the result."
       ],
       "tasks": [
-        ["API", "keyword filter with escaped ILIKE pattern"],
-        ["UI", "search box in the browse page"],
-        ["Test", "unit tests for search term sanitising"]
+        [
+          "API",
+          "keyword filter with escaped ILIKE pattern"
+        ],
+        [
+          "UI",
+          "search box in the browse page"
+        ],
+        [
+          "Test",
+          "unit tests for search term sanitising"
+        ]
       ]
     },
     {
@@ -202,8 +303,14 @@
         "Given I pick \"All categories\", then the filter is removed."
       ],
       "tasks": [
-        ["API", "category filter"],
-        ["UI", "category select next to search"]
+        [
+          "API",
+          "category filter"
+        ],
+        [
+          "UI",
+          "category select next to search"
+        ]
       ]
     },
     {
@@ -219,8 +326,14 @@
         "Given the item id does not exist, then I see a \"not found\" page."
       ],
       "tasks": [
-        ["API", "item detail query"],
-        ["UI", "item detail page and not-found page"]
+        [
+          "API",
+          "item detail query"
+        ],
+        [
+          "UI",
+          "item detail page and not-found page"
+        ]
       ]
     },
     {
@@ -238,10 +351,26 @@
         "Given I am signed out, then I see \"Log in to request this item\"."
       ],
       "tasks": [
-        ["DB", "borrow_requests table with end_after_start check (migration)"],
-        ["API", "create request server action"],
-        ["UI", "date range form on item page"],
-        ["Test", "unit tests for date range validation"]
+        [
+          "DB",
+          "borrow_requests table with end_after_start check (migration)"
+        ],
+        [
+          "DB",
+          "trigger refusing requests for own or unavailable items (migration)"
+        ],
+        [
+          "API",
+          "create request server action"
+        ],
+        [
+          "UI",
+          "date range form on item page"
+        ],
+        [
+          "Test",
+          "unit tests for date range validation"
+        ]
       ]
     },
     {
@@ -258,8 +387,14 @@
         "Given I am not the lender, then I cannot see those requests (Row Level Security)."
       ],
       "tasks": [
-        ["API", "incoming requests query"],
-        ["UI", "requests page - incoming tab"]
+        [
+          "API",
+          "incoming requests query"
+        ],
+        [
+          "UI",
+          "requests page - incoming tab"
+        ]
       ]
     },
     {
@@ -277,10 +412,26 @@
         "Given I am the borrower, then I cannot approve my own request."
       ],
       "tasks": [
-        ["API", "status transition rules (domain module)"],
-        ["API", "approve / reject server action"],
-        ["UI", "approve and reject buttons"],
-        ["Test", "unit tests for every status transition"]
+        [
+          "DB",
+          "trigger enforcing who may change a request's status (migration)"
+        ],
+        [
+          "API",
+          "status transition rules (domain module)"
+        ],
+        [
+          "API",
+          "approve / reject server action"
+        ],
+        [
+          "UI",
+          "approve and reject buttons"
+        ],
+        [
+          "Test",
+          "unit tests for every status transition"
+        ]
       ]
     },
     {
@@ -297,9 +448,18 @@
         "Given a request is approved, rejected or returned, then I cannot cancel it."
       ],
       "tasks": [
-        ["API", "outgoing requests query and cancel action"],
-        ["UI", "requests page - outgoing tab"],
-        ["Test", "unit tests for borrower transitions"]
+        [
+          "API",
+          "outgoing requests query and cancel action"
+        ],
+        [
+          "UI",
+          "requests page - outgoing tab"
+        ],
+        [
+          "Test",
+          "unit tests for borrower transitions"
+        ]
       ]
     },
     {
@@ -316,10 +476,22 @@
         "Given a request overlaps an approved loan, then the incoming list warns me before I press approve."
       ],
       "tasks": [
-        ["DB", "exclusion constraint no_overlapping_approved_loans (migration)"],
-        ["API", "map constraint error 23P01 to a friendly message"],
-        ["UI", "overlap warning in incoming list"],
-        ["Test", "unit tests for date overlap"]
+        [
+          "DB",
+          "exclusion constraint no_overlapping_approved_loans (migration)"
+        ],
+        [
+          "API",
+          "map constraint error 23P01 to a friendly message"
+        ],
+        [
+          "UI",
+          "overlap warning in incoming list"
+        ],
+        [
+          "Test",
+          "unit tests for date overlap"
+        ]
       ]
     },
     {
@@ -336,9 +508,18 @@
         "Given I am the borrower, then I cannot mark the item as returned."
       ],
       "tasks": [
-        ["API", "returned transition"],
-        ["UI", "mark as returned button"],
-        ["Test", "unit tests for returned transition"]
+        [
+          "API",
+          "returned transition"
+        ],
+        [
+          "UI",
+          "mark as returned button"
+        ],
+        [
+          "Test",
+          "unit tests for returned transition"
+        ]
       ]
     }
   ]
