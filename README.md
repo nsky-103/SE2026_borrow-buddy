@@ -59,16 +59,16 @@ supabase/
 ```
 
 ## Database overview
-| Table | Purpose |
-|---|---|
-| `profiles` | Public profile for each user, created automatically on sign-up |
-| `items` | Items listed by lenders (status: active, paused, removed) |
-| `item_images` | Photos of each item |
-| `borrowing_requests` | Requests with dates (pending, approved, rejected, cancelled) |
-| `borrowings` | Loans created from approved requests (active, returned, completed, cancelled) |
-| `notifications` | In-app notifications |
-| `reviews` | Ratings after a completed loan |
-| `reports` | Contact messages and reports to moderators |
+| Table | Purpose | Stories |
+|---|---|---|
+| `profiles` | Public profile for each user, created automatically on sign-up | US-01, US-03 |
+| `items` | Items listed by lenders (status: active, paused, removed) | US-05 to US-11 |
+| `item_images` | Photos of each item | US-05 |
+| `borrowing_requests` | Requests with dates (pending, approved, rejected, cancelled) | US-12 to US-16 |
+| `borrowings` | Loans created from approved requests (active, returned, completed, cancelled) | US-14, US-16 to US-18 |
+| `notifications` | In-app notifications | US-19 (Could) |
+| `reviews` | Ratings after a completed loan | US-20 (Could) |
+| `reports` | Contact messages and reports to moderators | US-21 (Could) |
 
 - Row Level Security protects every table; `npm run test:db` checks the rules against an in-memory Postgres.
 - Photos are stored in the `item-images` and `avatars` buckets.

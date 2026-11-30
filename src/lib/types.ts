@@ -2,7 +2,7 @@ import type { Category, Condition } from "./constants";
 
 /**
  * The shape of the data the pages work with.
- * These mirror the database tables we create in Phase 3, so swapping
+ * These mirror the database tables in supabase/migrations, so swapping
  * sample data for real data later won't change the page code.
  */
 export type PublicProfile = {

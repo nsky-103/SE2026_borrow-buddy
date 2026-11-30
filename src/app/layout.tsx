@@ -20,7 +20,7 @@ export const viewport: Viewport = {
 
 /**
  * The root layout wraps every page in the app.
- * Shared navigation and footer are added per section in Phase 2.
+ * Shared navigation and footer are added with the stories that need them.
  */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
