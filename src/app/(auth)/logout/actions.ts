@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
  */
 export async function logout() {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut();
+  if (error) console.error("logout failed", error.code, error.message);
   redirect("/");
 }

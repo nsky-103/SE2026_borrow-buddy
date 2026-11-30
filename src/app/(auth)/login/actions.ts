@@ -49,6 +49,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     if (error.code === "invalid_credentials") {
       return { status: "error", message: WRONG_CREDENTIALS_MESSAGE, email };
     }
+    console.error("login failed", error.code, error.message);
     return { status: "error", message: "Something went wrong. Please try again.", email };
   }
 
