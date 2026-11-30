@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getCategories, listItems } from "@/lib/data/items";
 import { ItemCard } from "@/components/item-card";
-import { inputClass } from "@/components/form";
+import { inputClass } from "@/components/styles";
 import { normaliseSearch, parseCategory } from "@/lib/domain/search";
 
 export default function HomePage({ searchParams }: PageProps<"/">) {
