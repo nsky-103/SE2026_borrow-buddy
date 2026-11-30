@@ -16,3 +16,15 @@ export async function listIncoming(userId: string) {
 }
 
 export type IncomingRequest = Awaited<ReturnType<typeof listIncoming>>[number];
+
+// US-15: requests I made, newest first.
+export async function listOutgoing(userId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("borrow_requests")
+    .select("id, item_id, start_date, end_date, status, created_at, items(title, profiles(display_name))")
+    .eq("borrower_id", userId)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data;
+}

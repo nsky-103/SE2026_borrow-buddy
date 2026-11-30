@@ -69,3 +69,12 @@ update public.borrow_requests set status = 'approved' where id = '20000000-0000-
 select test.ok((select status from public.borrow_requests where id = '20000000-0000-0000-0000-000000000003') = 'approved',
   'US-16 can approve a loan right after an approved one');
 call test.logout();
+
+-- US-15: the borrower can cancel a pending request, but not an approved one.
+call test.login('00000000-0000-0000-0000-00000000000c');
+update public.borrow_requests set status = 'cancelled' where id = '20000000-0000-0000-0000-000000000002';
+select test.ok((select status from public.borrow_requests where id = '20000000-0000-0000-0000-000000000002') = 'cancelled',
+  'US-15 borrower cancels pending request');
+select test.throws($$update public.borrow_requests set status = 'cancelled' where id = '20000000-0000-0000-0000-000000000003'$$,
+  '23514', 'US-15 borrower cannot cancel an approved request');
+call test.logout();
