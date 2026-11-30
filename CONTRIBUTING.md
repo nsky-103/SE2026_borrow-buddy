@@ -60,3 +60,10 @@ A story is "Done" when:
 - QA (writes test cases from acceptance criteria): Writing test cases for the acceptance criteria, testing new functionality, checking edge cases and validation, testing fixes for reported bugs and verifying completed stories that they meet the definition of done.
 - Developers: Implement assigned tasks, writing maintainable and readable code, keeping issues and board status updated, reviewing teammates pull requests, following the branch and commit conventions
 
+## 9. Code quality and testing
+- Before opening a pull request, developers should run:
+```bash
+npm run lint
+npm run build
+```
+- Developers should also manually test the affected functionality locally and, where applicable, on the Vercel preview deployment.
