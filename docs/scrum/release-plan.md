@@ -26,3 +26,9 @@ Copy this block into each sprint file:
 ## Release burnup
 Total scope 44 pts. Plot accepted points cumulatively per sprint against the scope line;
 if scope changes (new stories added by the PO), draw the new scope line, do not hide it.
+
+## Scope changes
+| When | Change | Effect |
+|---|---|---|
+| Sprint 2 refinement | DB rule tasks added to US-12 and US-14 (security gap found) | No new points (inside existing acceptance criteria) |
+| After Sprint 3 | Stakeholders showed a reference build; PO added **US-18 – US-25** as *Could/Should* candidates | Scope line rises once they are estimated; refine before Sprint 4 planning |

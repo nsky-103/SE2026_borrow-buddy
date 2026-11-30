@@ -3,7 +3,7 @@
 <!-- Generated from docs/scrum/backlog.json by `node scripts/backlog.mjs md`. Edit the JSON, not this file. -->
 
 Owned by the Product Owner. Ordered by sprint, then by priority (MoSCoW).
-Total: **17 stories, 44 story points**.
+Total: **25 stories, 44 story points** (8 not estimated yet - refine before planning).
 
 | ID | Story | Points | Priority | Sprint |
 |---|---|---|---|---|
@@ -24,6 +24,14 @@ Total: **17 stories, 44 story points**.
 | [US-07](#us-07) | Mark an item as unavailable | 2 | Should | 3 |
 | [US-09](#us-09) | Search items by keyword | 2 | Should | 3 |
 | [US-10](#us-10) | Filter items by category | 2 | Should | 3 |
+| [US-18](#us-18) | Reset a forgotten password | ? | Should | - |
+| [US-19](#us-19) | Public member profile | ? | Could | - |
+| [US-20](#us-20) | Pickup details on approval | ? | Could | - |
+| [US-21](#us-21) | Both sides confirm the return | ? | Could | - |
+| [US-22](#us-22) | Rate and review after a loan | ? | Could | - |
+| [US-23](#us-23) | In-app notifications | ? | Could | - |
+| [US-24](#us-24) | Several photos per item | ? | Could | - |
+| [US-25](#us-25) | Dashboard overview | ? | Could | - |
 
 **Sprint 1** (16 pts) goal: A neighbour can create an account, list an item, and other people can find it.
 
@@ -42,7 +50,7 @@ Story points: **3** · Priority: **Must** · Planned sprint: **1**
 ### Acceptance criteria
 - [ ] AC1: Given I am signed out, when I submit a valid email, a password of at least 8 characters and a display name, then my account is created and I am signed in (or asked to confirm my email).
 - [ ] AC2: Given I submit an email that is already registered, then I see an error and no second account is created.
-- [ ] AC3: Given I leave the display name empty or the password is shorter than 8 characters, then I see a validation message and nothing is sent to the server.
+- [ ] AC3: Given I leave the display name empty or the password is shorter than 8 characters, then I see a validation message and no account is created.
 - [ ] AC4: Given my account is created, then a profile with my display name exists.
 
 ### Tasks
@@ -338,4 +346,136 @@ Story points: **2** · Priority: **Must** · Planned sprint: **3**
 - US-17: API - returned transition
 - US-17: UI - mark as returned button
 - US-17: Test - unit tests for returned transition
+
+## US-18
+
+### Reset a forgotten password
+
+**As a** registered user, **I want** to reset my password by email, **so that** I can get back into my account.
+
+Story points: **not estimated** · Priority: **Should** · Planned sprint: **backlog**
+
+_Source: Stakeholder input: reference build shown to the team._
+
+### Acceptance criteria
+- [ ] AC1: Given I request a reset for my email, then I receive a link (the page never says whether the email exists).
+- [ ] AC2: Given I open the link and set a new password of at least 8 characters, then I can log in with it.
+
+### Tasks
+- (split into tasks at sprint planning)
+
+## US-19
+
+### Public member profile
+
+**As a** neighbour, **I want** to see a lender's public profile with name, area and their listings, **so that** I know who I am borrowing from.
+
+Story points: **not estimated** · Priority: **Could** · Planned sprint: **backlog**
+
+_Source: Stakeholder input: reference build shown to the team._
+
+### Acceptance criteria
+- [ ] AC1: Given I click a lender's name, then I see their display name, area and listings, never their email.
+
+### Tasks
+- (split into tasks at sprint planning)
+
+## US-20
+
+### Pickup details on approval
+
+**As a** lender, **I want** to add pickup details (time, place) when I approve, **so that** the borrower knows how to collect the item.
+
+Story points: **not estimated** · Priority: **Could** · Planned sprint: **backlog**
+
+_Source: Stakeholder input: reference build shown to the team._
+
+### Acceptance criteria
+- [ ] AC1: Given I approve a request with pickup details, then the borrower sees them on their outgoing request.
+
+### Tasks
+- (split into tasks at sprint planning)
+
+## US-21
+
+### Both sides confirm the return
+
+**As a** borrower, **I want** to mark that I returned the item, and the lender confirms, **so that** the loan is only completed when both agree.
+
+Story points: **not estimated** · Priority: **Could** · Planned sprint: **backlog**
+
+_Source: Stakeholder input: reference build shown to the team._
+
+### Acceptance criteria
+- [ ] AC1: Given an approved loan, when the borrower marks it returned, then it waits for the lender.
+- [ ] AC2: Given both have confirmed, then the status is returned.
+- [ ] AC3: Note: changes the behaviour accepted in US-17 - PO decides.
+
+### Tasks
+- (split into tasks at sprint planning)
+
+## US-22
+
+### Rate and review after a loan
+
+**As a** borrower or lender, **I want** to give the other person 1-5 stars and a short review after a finished loan, **so that** trust grows in the neighbourhood.
+
+Story points: **not estimated** · Priority: **Could** · Planned sprint: **backlog**
+
+_Source: Stakeholder input: reference build shown to the team._
+
+### Acceptance criteria
+- [ ] AC1: Given a returned loan I took part in, then I can review the other person once.
+- [ ] AC2: Given a review exists, then it shows on that person's public profile (US-19).
+
+### Tasks
+- (split into tasks at sprint planning)
+
+## US-23
+
+### In-app notifications
+
+**As a** registered user, **I want** to see a notification when a request about me changes, **so that** I do not have to keep checking the Requests page.
+
+Story points: **not estimated** · Priority: **Could** · Planned sprint: **backlog**
+
+_Source: Stakeholder input: reference build shown to the team._
+
+### Acceptance criteria
+- [ ] AC1: Given someone requests my item or my request is approved/rejected, then I get a notification and the header shows the unread count.
+
+### Tasks
+- (split into tasks at sprint planning)
+
+## US-24
+
+### Several photos per item
+
+**As a** lender, **I want** to add up to 6 photos to an item, **so that** borrowers can see its condition.
+
+Story points: **not estimated** · Priority: **Could** · Planned sprint: **backlog**
+
+_Source: Stakeholder input: reference build shown to the team._
+
+### Acceptance criteria
+- [ ] AC1: Given I attach up to 6 images (each JPEG/PNG/WebP, max 5 MB), then they are shown as a gallery on the item page.
+
+### Tasks
+- (split into tasks at sprint planning)
+
+## US-25
+
+### Dashboard overview
+
+**As a** registered user, **I want** one page that shows what needs my attention (pending requests, active loans), **so that** I can act quickly.
+
+Story points: **not estimated** · Priority: **Could** · Planned sprint: **backlog**
+
+_Source: Stakeholder input: reference build shown to the team._
+
+### Acceptance criteria
+- [ ] AC1: Given I have pending incoming requests or active loans, then the dashboard lists them with links.
+
+### Tasks
+- (split into tasks at sprint planning)
 

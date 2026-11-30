@@ -49,7 +49,7 @@
       "acceptance": [
         "Given I am signed out, when I submit a valid email, a password of at least 8 characters and a display name, then my account is created and I am signed in (or asked to confirm my email).",
         "Given I submit an email that is already registered, then I see an error and no second account is created.",
-        "Given I leave the display name empty or the password is shorter than 8 characters, then I see a validation message and nothing is sent to the server.",
+        "Given I leave the display name empty or the password is shorter than 8 characters, then I see a validation message and no account is created.",
         "Given my account is created, then a profile with my display name exists."
       ],
       "tasks": [
@@ -521,6 +521,122 @@
           "unit tests for returned transition"
         ]
       ]
+    },
+    {
+      "id": "US-18",
+      "title": "Reset a forgotten password",
+      "role": "registered user",
+      "want": "to reset my password by email",
+      "benefit": "I can get back into my account",
+      "points": null,
+      "priority": "Should",
+      "source": "Stakeholder input: reference build shown to the team",
+      "acceptance": [
+        "Given I request a reset for my email, then I receive a link (the page never says whether the email exists).",
+        "Given I open the link and set a new password of at least 8 characters, then I can log in with it."
+      ],
+      "tasks": []
+    },
+    {
+      "id": "US-19",
+      "title": "Public member profile",
+      "role": "neighbour",
+      "want": "to see a lender's public profile with name, area and their listings",
+      "benefit": "I know who I am borrowing from",
+      "points": null,
+      "priority": "Could",
+      "source": "Stakeholder input: reference build shown to the team",
+      "acceptance": [
+        "Given I click a lender's name, then I see their display name, area and listings, never their email."
+      ],
+      "tasks": []
+    },
+    {
+      "id": "US-20",
+      "title": "Pickup details on approval",
+      "role": "lender",
+      "want": "to add pickup details (time, place) when I approve",
+      "benefit": "the borrower knows how to collect the item",
+      "points": null,
+      "priority": "Could",
+      "source": "Stakeholder input: reference build shown to the team",
+      "acceptance": [
+        "Given I approve a request with pickup details, then the borrower sees them on their outgoing request."
+      ],
+      "tasks": []
+    },
+    {
+      "id": "US-21",
+      "title": "Both sides confirm the return",
+      "role": "borrower",
+      "want": "to mark that I returned the item, and the lender confirms",
+      "benefit": "the loan is only completed when both agree",
+      "points": null,
+      "priority": "Could",
+      "source": "Stakeholder input: reference build shown to the team",
+      "acceptance": [
+        "Given an approved loan, when the borrower marks it returned, then it waits for the lender.",
+        "Given both have confirmed, then the status is returned.",
+        "Note: changes the behaviour accepted in US-17 - PO decides."
+      ],
+      "tasks": []
+    },
+    {
+      "id": "US-22",
+      "title": "Rate and review after a loan",
+      "role": "borrower or lender",
+      "want": "to give the other person 1-5 stars and a short review after a finished loan",
+      "benefit": "trust grows in the neighbourhood",
+      "points": null,
+      "priority": "Could",
+      "source": "Stakeholder input: reference build shown to the team",
+      "acceptance": [
+        "Given a returned loan I took part in, then I can review the other person once.",
+        "Given a review exists, then it shows on that person's public profile (US-19)."
+      ],
+      "tasks": []
+    },
+    {
+      "id": "US-23",
+      "title": "In-app notifications",
+      "role": "registered user",
+      "want": "to see a notification when a request about me changes",
+      "benefit": "I do not have to keep checking the Requests page",
+      "points": null,
+      "priority": "Could",
+      "source": "Stakeholder input: reference build shown to the team",
+      "acceptance": [
+        "Given someone requests my item or my request is approved/rejected, then I get a notification and the header shows the unread count."
+      ],
+      "tasks": []
+    },
+    {
+      "id": "US-24",
+      "title": "Several photos per item",
+      "role": "lender",
+      "want": "to add up to 6 photos to an item",
+      "benefit": "borrowers can see its condition",
+      "points": null,
+      "priority": "Could",
+      "source": "Stakeholder input: reference build shown to the team",
+      "acceptance": [
+        "Given I attach up to 6 images (each JPEG/PNG/WebP, max 5 MB), then they are shown as a gallery on the item page."
+      ],
+      "tasks": []
+    },
+    {
+      "id": "US-25",
+      "title": "Dashboard overview",
+      "role": "registered user",
+      "want": "one page that shows what needs my attention (pending requests, active loans)",
+      "benefit": "I can act quickly",
+      "points": null,
+      "priority": "Could",
+      "source": "Stakeholder input: reference build shown to the team",
+      "acceptance": [
+        "Given I have pending incoming requests or active loans, then the dashboard lists them with links."
+      ],
+      "tasks": []
     }
   ]
 }
