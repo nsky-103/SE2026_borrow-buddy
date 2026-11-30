@@ -1,0 +1,44 @@
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { getItem } from "@/lib/data/items";
+import { getUser } from "@/lib/auth";
+import { AvailabilityBadge, ItemPhoto } from "@/components/item-card";
+
+export default function ItemPage({ params }: PageProps<"/items/[id]">) {
+  return (
+    <Suspense fallback={<p className="text-sm text-zinc-500">Loading item…</p>}>
+      <ItemDetail params={params} />
+    </Suspense>
+  );
+}
+
+// US-11: item details.
+async function ItemDetail({ params }: Pick<PageProps<"/items/[id]">, "params">) {
+  const { id } = await params;
+  const [item, user] = await Promise.all([getItem(id), getUser()]);
+  if (!item) notFound();
+  const isOwner = user?.id === item.owner_id;
+
+  return (
+    <article className="grid gap-8 md:grid-cols-2">
+      <div className="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
+        <ItemPhoto src={item.photo_url} alt={item.title} sizes="(min-width: 768px) 50vw, 100vw" />
+      </div>
+      <div className="flex flex-col gap-4">
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="text-2xl font-bold">{item.title}</h1>
+          <AvailabilityBadge available={item.is_available} />
+        </div>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+          <dt className="text-zinc-500">Category</dt>
+          <dd>{item.categories?.name}</dd>
+          <dt className="text-zinc-500">Area</dt>
+          <dd>{item.area || item.profiles?.area || "Not given"}</dd>
+          <dt className="text-zinc-500">Lender</dt>
+          <dd data-testid="lender">{item.profiles?.display_name || "A neighbour"}{isOwner ? " (you)" : ""}</dd>
+        </dl>
+        <p className="whitespace-pre-line text-zinc-700 dark:text-zinc-300">{item.description}</p>
+      </div>
+    </article>
+  );
+}
