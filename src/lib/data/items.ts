@@ -16,12 +16,14 @@ export type ItemFilters = {
   ownerId?: string;
   /** Already normalised with normaliseSearch (US-09). */
   search?: string | null;
+  categoryId?: number | null;
 };
 
 export async function listItems(filters: ItemFilters = {}) {
   const supabase = await createClient();
   let query = supabase.from("items").select(ITEM_COLUMNS).order("created_at", { ascending: false });
   if (filters.ownerId) query = query.eq("owner_id", filters.ownerId);
+  if (filters.categoryId) query = query.eq("category_id", filters.categoryId); // US-10
   if (filters.search) {
     // Case-insensitive match in title or description (US-09 AC1).
     query = query.or(`title.ilike.*${filters.search}*,description.ilike.*${filters.search}*`);

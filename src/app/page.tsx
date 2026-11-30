@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { listItems } from "@/lib/data/items";
+import { getCategories, listItems } from "@/lib/data/items";
 import { ItemCard } from "@/components/item-card";
 import { inputClass } from "@/components/form";
-import { normaliseSearch } from "@/lib/domain/search";
+import { normaliseSearch, parseCategory } from "@/lib/domain/search";
 
 export default function HomePage({ searchParams }: PageProps<"/">) {
   return (
@@ -19,12 +19,13 @@ export default function HomePage({ searchParams }: PageProps<"/">) {
   );
 }
 
-// US-08: browse all items, newest first. US-09: keyword search kept in the URL (?q=).
+// US-08: browse all items, newest first. US-09/US-10: keyword and category filters kept in the URL.
 async function Browse({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const params = await searchParams;
   const search = normaliseSearch(params.q);
-  const items = await listItems({ search });
-  const filtering = Boolean(search);
+  const categoryId = parseCategory(params.category);
+  const [items, categories] = await Promise.all([listItems({ search, categoryId }), getCategories()]);
+  const filtering = Boolean(search || categoryId);
 
   return (
     <>
@@ -40,6 +41,17 @@ async function Browse({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           defaultValue={search ?? ""}
           className={`${inputClass} min-w-48 flex-1`}
         />
+        <label htmlFor="category" className="sr-only">
+          Category
+        </label>
+        <select id="category" name="category" defaultValue={categoryId ?? ""} className={`${inputClass} w-auto`}>
+          <option value="">All categories</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
         <button type="submit" className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">
           Search
         </button>
@@ -51,7 +63,7 @@ async function Browse({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
             <>
               <p className="font-medium">No items match your search.</p>
               <Link href="/" className="mt-2 inline-block text-emerald-700 hover:underline dark:text-emerald-400">
-                Clear search
+                Clear filters
               </Link>
             </>
           ) : (

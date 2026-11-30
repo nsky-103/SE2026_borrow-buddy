@@ -16,3 +16,10 @@ export function normaliseSearch(q: unknown): string | null {
     .trim();
   return term || null;
 }
+
+/** US-10: a positive integer category id from ?category=, or null for "All categories". */
+export function parseCategory(value: unknown): number | null {
+  if (typeof value !== "string" || !/^\d{1,5}$/.test(value)) return null;
+  const id = Number(value);
+  return id > 0 ? id : null;
+}

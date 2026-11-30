@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normaliseSearch } from "./search";
+import { normaliseSearch, parseCategory } from "./search";
 
 describe("US-09 normaliseSearch", () => {
   it("keeps words, digits, hyphens and Finnish letters (TC-09-1)", () => {
@@ -19,5 +19,15 @@ describe("US-09 normaliseSearch", () => {
 
   it("limits the length", () => {
     expect(normaliseSearch("a".repeat(80))).toHaveLength(50);
+  });
+});
+
+describe("US-10 parseCategory", () => {
+  it("accepts a category id (TC-10-1)", () => {
+    expect(parseCategory("1")).toBe(1);
+  });
+
+  it('treats empty or invalid values as "All categories" (TC-10-3)', () => {
+    for (const v of [undefined, "", "0", "-1", "abc", "1.5", ["1"]]) expect(parseCategory(v)).toBeNull();
   });
 });
