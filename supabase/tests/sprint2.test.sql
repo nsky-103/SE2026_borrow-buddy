@@ -39,3 +39,18 @@ call test.logout();
 call test.login('00000000-0000-0000-0000-00000000000c');
 select test.ok((select count(*) from public.borrow_requests) = 0, 'US-13 other users cannot see the request');
 call test.logout();
+
+-- US-14: only the lender approves/rejects, only while pending.
+call test.login('00000000-0000-0000-0000-00000000000b');
+select test.throws($$update public.borrow_requests set status = 'approved' where id = '20000000-0000-0000-0000-000000000001'$$,
+  '23514', 'US-14 borrower cannot approve own request');
+select test.throws($$update public.borrow_requests set end_date = '2026-06-30' where id = '20000000-0000-0000-0000-000000000001'$$,
+  '23514', 'US-14 dates cannot be changed after creation');
+call test.logout();
+call test.login('00000000-0000-0000-0000-00000000000a');
+update public.borrow_requests set status = 'approved' where id = '20000000-0000-0000-0000-000000000001';
+select test.ok((select status from public.borrow_requests where id = '20000000-0000-0000-0000-000000000001') = 'approved',
+  'US-14 lender approves pending request');
+select test.throws($$update public.borrow_requests set status = 'rejected' where id = '20000000-0000-0000-0000-000000000001'$$,
+  '23514', 'US-14 approved request cannot be rejected');
+call test.logout();

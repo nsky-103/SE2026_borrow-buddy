@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth";
 import { listIncoming } from "@/lib/data/requests";
 import { StatusBadge, formatRange } from "@/components/status-badge";
+import { allowedTransitions } from "@/lib/domain/requests";
+import { RequestActions } from "./request-actions";
 
 export const metadata: Metadata = { title: "Requests" };
 
@@ -41,7 +43,10 @@ async function RequestLists() {
                   {r.profiles?.display_name || "A neighbour"} · {formatRange(r.start_date, r.end_date)}
                 </span>
               </div>
-              <StatusBadge status={r.status} />
+              <div className="flex flex-wrap items-center justify-end gap-3">
+                <StatusBadge status={r.status} />
+                <RequestActions id={r.id} transitions={allowedTransitions(r.status, "lender")} />
+              </div>
             </li>
           ))}
         </ul>

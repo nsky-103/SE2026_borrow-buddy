@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { today, validateDateRange } from "./requests";
+import { allowedTransitions, canTransition, today, validateDateRange, type Actor } from "./requests";
+import type { RequestStatus } from "@/types/database";
 
 describe("US-12 validateDateRange", () => {
   const t = "2026-05-10";
@@ -38,5 +39,35 @@ describe("US-12 validateDateRange", () => {
 
   it("formats today as YYYY-MM-DD", () => {
     expect(today(new Date("2026-05-10T23:30:00Z"))).toBe("2026-05-10");
+  });
+});
+
+describe("US-14 / US-15 / US-17 request workflow", () => {
+  // Every (from, to, actor) combination that is allowed. Everything else must be refused.
+  const allowed = new Set([
+    "pending>approved:lender", // US-14
+    "pending>rejected:lender", // US-14
+    "pending>cancelled:borrower", // US-15
+    "approved>returned:lender", // US-17
+  ]);
+  const statuses: RequestStatus[] = ["pending", "approved", "rejected", "cancelled", "returned"];
+  const actors: Actor[] = ["lender", "borrower"];
+
+  for (const from of statuses)
+    for (const to of statuses)
+      for (const actor of actors) {
+        const key = `${from}>${to}:${actor}`;
+        it(`${allowed.has(key) ? "allows" : "refuses"} ${key}`, () => {
+          expect(canTransition(from, to, actor)).toBe(allowed.has(key));
+        });
+      }
+
+  it("offers the lender approve/reject only while pending (TC-14-3)", () => {
+    expect(allowedTransitions("pending", "lender")).toEqual(["approved", "rejected"]);
+    expect(allowedTransitions("rejected", "lender")).toEqual([]);
+  });
+
+  it("never lets the borrower approve (TC-14-4)", () => {
+    for (const s of statuses) expect(allowedTransitions(s, "borrower")).not.toContain("approved");
   });
 });

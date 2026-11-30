@@ -1,4 +1,5 @@
 // US-12 to US-17: business rules for borrow requests. Pure functions, unit-tested in requests.test.ts.
+import type { RequestStatus } from "@/types/database";
 import type { Validation } from "./form";
 
 export const MAX_LOAN_DAYS = 60;
@@ -31,4 +32,30 @@ export function validateDateRange(
 
   if (Object.keys(fieldErrors).length) return { ok: false, fieldErrors };
   return { ok: true, value: raw };
+}
+
+// US-14, US-15, US-17: the request workflow. Mirrors the database trigger
+// check_borrow_request_update (supabase/migrations/20261201000100_request_status_rules.sql).
+export type Actor = "borrower" | "lender";
+
+const TRANSITIONS: Record<RequestStatus, Partial<Record<Actor, readonly RequestStatus[]>>> = {
+  pending: { lender: ["approved", "rejected"], borrower: ["cancelled"] },
+  approved: { lender: ["returned"] },
+  rejected: {},
+  cancelled: {},
+  returned: {},
+};
+
+export function allowedTransitions(status: RequestStatus, actor: Actor): readonly RequestStatus[] {
+  return TRANSITIONS[status][actor] ?? [];
+}
+
+export function canTransition(from: RequestStatus, to: RequestStatus, actor: Actor): boolean {
+  return allowedTransitions(from, actor).includes(to);
+}
+
+export const REQUEST_STATUSES: readonly RequestStatus[] = ["pending", "approved", "rejected", "cancelled", "returned"];
+
+export function isRequestStatus(s: string): s is RequestStatus {
+  return (REQUEST_STATUSES as readonly string[]).includes(s);
 }
