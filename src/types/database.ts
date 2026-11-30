@@ -69,14 +69,44 @@ export type Database = {
         Update: Partial<
           Pick<Item, "title" | "description" | "category_id" | "area" | "photo_url" | "is_available">
         >;
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "items_owner_id_fkey";
+            columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "items_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       borrow_requests: {
         Row: BorrowRequest;
         Insert: Pick<BorrowRequest, "item_id" | "borrower_id" | "start_date" | "end_date"> &
           Partial<Pick<BorrowRequest, "status">>;
         Update: Partial<Pick<BorrowRequest, "start_date" | "end_date" | "status">>;
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "borrow_requests_item_id_fkey";
+            columns: ["item_id"];
+            isOneToOne: false;
+            referencedRelation: "items";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "borrow_requests_borrower_id_fkey";
+            columns: ["borrower_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
     };
     Views: Record<string, never>;
