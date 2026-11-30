@@ -12,6 +12,7 @@ export default function Home() {
       <p className="text-sm text-muted-foreground">Under construction: features are added sprint by sprint.</p>
       <Button asChild>
         <Link href="/explore">Explore items</Link>
+        <Link href="/signup">Create an account</Link>
       </Button>
     </main>
   );
