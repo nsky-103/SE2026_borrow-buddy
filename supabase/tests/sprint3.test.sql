@@ -32,3 +32,13 @@ update public.borrow_requests set status = 'approved' where id = '20000000-0000-
 select test.ok((select status from public.borrow_requests where id = '20000000-0000-0000-0000-000000000003') = 'approved',
   'US-17 returned loan no longer blocks the dates');
 call test.logout();
+
+-- US-03: users can edit only their own profile.
+call test.login('00000000-0000-0000-0000-00000000000b');
+update public.profiles set display_name = 'Benjamin', area = 'Puijo' where id = '00000000-0000-0000-0000-00000000000b';
+update public.profiles set display_name = 'Hacked' where id = '00000000-0000-0000-0000-00000000000a';
+call test.logout();
+select test.ok((select display_name from public.profiles where id = '00000000-0000-0000-0000-00000000000b') = 'Benjamin',
+  'US-03 user edits own profile');
+select test.ok((select display_name from public.profiles where id = '00000000-0000-0000-0000-00000000000a') = 'Lena',
+  'US-03 user cannot edit someone else''s profile');

@@ -45,9 +45,9 @@ async function UserMenu() {
       <Link href="/requests" className="hover:underline">
         Requests
       </Link>
-      <span className="font-medium" data-testid="current-user">
+      <Link href="/profile" className="font-medium hover:underline" data-testid="current-user">
         {user.displayName}
-      </span>
+      </Link>
       <form action={logout}>
         <button type="submit" className="text-zinc-600 hover:underline dark:text-zinc-400">
           Log out
