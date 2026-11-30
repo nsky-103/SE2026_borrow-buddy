@@ -1,0 +1,34 @@
+// US-12 to US-17: business rules for borrow requests. Pure functions, unit-tested in requests.test.ts.
+import type { Validation } from "./form";
+
+export const MAX_LOAN_DAYS = 60;
+
+/** Today's date as YYYY-MM-DD (UTC). */
+export function today(now = new Date()): string {
+  return now.toISOString().slice(0, 10);
+}
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const isDate = (s: string) => DATE_RE.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`));
+const daysBetween = (a: string, b: string) =>
+  Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+
+export type DateRange = { start: string; end: string };
+export type DateRangeField = "start" | "end";
+
+// US-12 AC1/AC2: start is today or later, end is after start.
+export function validateDateRange(
+  raw: DateRange,
+  todayIso: string = today(),
+): Validation<DateRange, DateRangeField> {
+  const fieldErrors: Partial<Record<DateRangeField, string>> = {};
+  if (!isDate(raw.start)) fieldErrors.start = "Choose a start date.";
+  else if (raw.start < todayIso) fieldErrors.start = "Start date cannot be in the past.";
+  if (!isDate(raw.end)) fieldErrors.end = "Choose an end date.";
+  else if (isDate(raw.start) && raw.end <= raw.start) fieldErrors.end = "End date must be after the start date.";
+  else if (isDate(raw.start) && daysBetween(raw.start, raw.end) > MAX_LOAN_DAYS)
+    fieldErrors.end = `A loan can last at most ${MAX_LOAN_DAYS} days.`;
+
+  if (Object.keys(fieldErrors).length) return { ok: false, fieldErrors };
+  return { ok: true, value: raw };
+}

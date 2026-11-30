@@ -2,7 +2,10 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getItem } from "@/lib/data/items";
 import { getUser } from "@/lib/auth";
+import Link from "next/link";
 import { AvailabilityBadge, ItemPhoto } from "@/components/item-card";
+import { today } from "@/lib/domain/requests";
+import { RequestForm } from "./request-form";
 
 export default function ItemPage({ params }: PageProps<"/items/[id]">) {
   return (
@@ -38,6 +41,19 @@ async function ItemDetail({ params }: Pick<PageProps<"/items/[id]">, "params">) 
           <dd data-testid="lender">{item.profiles?.display_name || "A neighbour"}{isOwner ? " (you)" : ""}</dd>
         </dl>
         <p className="whitespace-pre-line text-zinc-700 dark:text-zinc-300">{item.description}</p>
+        {/* US-12 AC3/AC4: only other signed-in users can request an available item. */}
+        {!user ? (
+          <Link
+            href={`/login?next=/items/${item.id}`}
+            className="self-start rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+          >
+            Log in to request this item
+          </Link>
+        ) : isOwner ? null : item.is_available ? (
+          <RequestForm itemId={item.id} minDate={today()} />
+        ) : (
+          <p className="text-sm text-zinc-500">The lender has marked this item as unavailable right now.</p>
+        )}
       </div>
     </article>
   );

@@ -1,0 +1,33 @@
+-- Sprint 2: borrow requests (US-12 to US-16).
+set client_min_messages = notice;
+
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-00000000000a', 'lena@example.com', '{"display_name":"Lena"}'),
+  ('00000000-0000-0000-0000-00000000000b', 'ben@example.com',  '{"display_name":"Ben"}'),
+  ('00000000-0000-0000-0000-00000000000c', 'cleo@example.com', '{"display_name":"Cleo"}');
+insert into public.items (id, owner_id, title, description, category_id, is_available) values
+  ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a', 'Drill', '18V', 1, true),
+  ('10000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-00000000000a', 'Tent', '2p', 4, false);
+
+-- US-12: Ben requests Lena's drill.
+call test.login('00000000-0000-0000-0000-00000000000b');
+insert into public.borrow_requests (id, item_id, borrower_id, start_date, end_date) values
+  ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b', '2026-05-10', '2026-05-12');
+select test.ok((select status from public.borrow_requests where id = '20000000-0000-0000-0000-000000000001') = 'pending',
+  'US-12 request created as pending');
+select test.throws($$insert into public.borrow_requests (item_id, borrower_id, start_date, end_date) values
+  ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b', '2026-05-12', '2026-05-12')$$,
+  '23514', 'US-12 end date must be after start date');
+select test.throws($$insert into public.borrow_requests (item_id, borrower_id, start_date, end_date) values
+  ('10000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-00000000000b', '2026-05-10', '2026-05-12')$$,
+  '23514', 'US-12 cannot request an unavailable item');
+select test.throws($$insert into public.borrow_requests (item_id, borrower_id, start_date, end_date, status) values
+  ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b', '2026-05-10', '2026-05-12', 'approved')$$,
+  '42501', 'US-12 cannot create an already approved request');
+call test.logout();
+
+call test.login('00000000-0000-0000-0000-00000000000a');
+select test.throws($$insert into public.borrow_requests (item_id, borrower_id, start_date, end_date) values
+  ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a', '2026-05-10', '2026-05-12')$$,
+  '23514', 'US-12 cannot request your own item');
+call test.logout();
