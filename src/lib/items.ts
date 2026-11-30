@@ -15,6 +15,10 @@ import type { Item } from "./types";
 /** Items per page on the browse page (US-08). */
 export const PAGE_SIZE = 12;
 
+/** True if the value looks like a database id (so invalid URLs don't reach the database). */
+export const isUuid = (value: string) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+
 // ---------------------------------------------------------------------
 // Turning database rows into the Item shape the pages use
 // ---------------------------------------------------------------------
@@ -119,6 +123,33 @@ async function fetchAvailableItems(): Promise<Item[]> {
   return rows.map((r) => rowToItem(r, onLoan));
 }
 
+/**
+ * One listed item with its photos and lender (US-11).
+ * Paused or removed items are not returned, so their page shows "not found".
+ */
+async function fetchItem(id: string): Promise<Item | null> {
+  "use cache";
+  cacheTag("items", `item:${id}`);
+  cacheLife("minutes");
+  if (!isSupabaseConfigured) return null;
+
+  const supabase = createPublicClient();
+  const { data, error } = await supabase
+    .from("items")
+    .select(ITEM_SELECT)
+    .eq("id", id)
+    .eq("status", "active")
+    .maybeSingle();
+  if (error) {
+    console.error("item query failed", error.message);
+    return null;
+  }
+  if (!data) return null;
+
+  const row = data as unknown as ItemRow;
+  return rowToItem(row, await loanMap(supabase, [row.id]));
+}
+
 // ---------------------------------------------------------------------
 // What the pages call
 // ---------------------------------------------------------------------
@@ -144,4 +175,10 @@ export async function getAvailableItems(page = 1): Promise<ItemPage> {
   const current = Math.min(Math.max(1, page), pageCount);
   const start = (current - 1) * PAGE_SIZE;
   return { items: all.slice(start, start + PAGE_SIZE), page: current, pageCount, total };
+}
+
+/** One item for its detail page (US-11), or null if it doesn't exist or isn't listed. */
+export async function getItem(id: string): Promise<Item | null> {
+  if (!isUuid(id)) return null;
+  return fetchItem(id);
 }
