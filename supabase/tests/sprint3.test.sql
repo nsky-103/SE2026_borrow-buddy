@@ -1,0 +1,34 @@
+-- Sprint 3: returns, profile, item management (US-17, US-03, US-06, US-07).
+set client_min_messages = notice;
+
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-00000000000a', 'lena@example.com', '{"display_name":"Lena"}'),
+  ('00000000-0000-0000-0000-00000000000b', 'ben@example.com',  '{"display_name":"Ben"}');
+insert into public.items (id, owner_id, title, description, category_id) values
+  ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a', 'Drill', '18V', 1);
+insert into public.borrow_requests (id, item_id, borrower_id, start_date, end_date, status) values
+  ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b', '2026-05-10', '2026-05-12', 'approved'),
+  ('20000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b', '2026-06-10', '2026-06-12', 'pending');
+
+-- US-17: only the lender marks an approved loan as returned.
+call test.login('00000000-0000-0000-0000-00000000000b');
+select test.throws($$update public.borrow_requests set status = 'returned' where id = '20000000-0000-0000-0000-000000000001'$$,
+  '23514', 'US-17 borrower cannot mark as returned');
+call test.logout();
+call test.login('00000000-0000-0000-0000-00000000000a');
+select test.throws($$update public.borrow_requests set status = 'returned' where id = '20000000-0000-0000-0000-000000000002'$$,
+  '23514', 'US-17 a pending request cannot be marked as returned');
+update public.borrow_requests set status = 'returned' where id = '20000000-0000-0000-0000-000000000001';
+select test.ok((select status from public.borrow_requests where id = '20000000-0000-0000-0000-000000000001') = 'returned',
+  'US-17 lender marks approved loan as returned');
+-- After the return the same dates can be lent again.
+call test.logout();
+call test.login('00000000-0000-0000-0000-00000000000b');
+insert into public.borrow_requests (id, item_id, borrower_id, start_date, end_date) values
+  ('20000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b', '2026-05-10', '2026-05-12');
+call test.logout();
+call test.login('00000000-0000-0000-0000-00000000000a');
+update public.borrow_requests set status = 'approved' where id = '20000000-0000-0000-0000-000000000003';
+select test.ok((select status from public.borrow_requests where id = '20000000-0000-0000-0000-000000000003') = 'approved',
+  'US-17 returned loan no longer blocks the dates');
+call test.logout();
