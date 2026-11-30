@@ -42,6 +42,9 @@ async function UserMenu() {
   }
   return (
     <div className="flex flex-wrap items-center gap-4 text-sm">
+      <Link href="/my-items" className="hover:underline">
+        My items
+      </Link>
       <Link href="/requests" className="hover:underline">
         Requests
       </Link>

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { AvailabilityBadge, ItemPhoto } from "@/components/item-card";
 import { today } from "@/lib/domain/requests";
 import { RequestForm } from "./request-form";
+import { DeleteItemButton } from "@/components/delete-item-button";
 
 export default function ItemPage({ params }: PageProps<"/items/[id]">) {
   return (
@@ -41,6 +42,18 @@ async function ItemDetail({ params }: Pick<PageProps<"/items/[id]">, "params">) 
           <dd data-testid="lender">{item.profiles?.display_name || "A neighbour"}{isOwner ? " (you)" : ""}</dd>
         </dl>
         <p className="whitespace-pre-line text-zinc-700 dark:text-zinc-300">{item.description}</p>
+        {/* US-06 AC3: edit and delete are only shown to the owner. */}
+        {isOwner && (
+          <div className="flex items-center gap-2">
+            <Link
+              href={`/items/${item.id}/edit`}
+              className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+            >
+              Edit
+            </Link>
+            <DeleteItemButton id={item.id} title={item.title} />
+          </div>
+        )}
         {/* US-12 AC3/AC4: only other signed-in users can request an available item. */}
         {!user ? (
           <Link

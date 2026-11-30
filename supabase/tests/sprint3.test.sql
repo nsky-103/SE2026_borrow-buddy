@@ -42,3 +42,15 @@ select test.ok((select display_name from public.profiles where id = '00000000-00
   'US-03 user edits own profile');
 select test.ok((select display_name from public.profiles where id = '00000000-0000-0000-0000-00000000000a') = 'Lena',
   'US-03 user cannot edit someone else''s profile');
+
+-- US-06: the owner can edit and delete; deleting removes the item's requests too.
+call test.login('00000000-0000-0000-0000-00000000000a');
+update public.items set title = 'Cordless drill' where id = '10000000-0000-0000-0000-000000000001';
+select test.ok((select title from public.items where id = '10000000-0000-0000-0000-000000000001') = 'Cordless drill',
+  'US-06 owner edits item');
+delete from public.items where id = '10000000-0000-0000-0000-000000000001';
+call test.logout();
+select test.ok(not exists (select 1 from public.items where id = '10000000-0000-0000-0000-000000000001'),
+  'US-06 owner deletes item');
+select test.ok(not exists (select 1 from public.borrow_requests where item_id = '10000000-0000-0000-0000-000000000001'),
+  'US-06 requests of a deleted item are removed');
