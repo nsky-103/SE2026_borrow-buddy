@@ -31,6 +31,11 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Database security tests
+        # Runs the Row Level Security tests on an in-memory Postgres (PGlite).
+        # No Supabase project or keys needed.
+        run: npm run test:db
+
       - name: Type check
         # Generate Next.js route types (e.g. LayoutProps) before type checking.
         run: npx next typegen && npx tsc --noEmit
