@@ -64,6 +64,7 @@ export async function signUp(_prev: SignUpState, formData: FormData): Promise<Si
     if (error.code === "weak_password") {
       return { status: "error", fieldErrors: { password: [error.message] }, email };
     }
+    console.error("signUp failed", error.code, error.message);
     return { status: "error", message: "Something went wrong. Please try again.", email };
   }
 
