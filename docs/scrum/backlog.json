@@ -1,0 +1,345 @@
+{
+  "product": "Borrow Buddy",
+  "sprints": [
+    {
+      "number": 1,
+      "goal": "A neighbour can create an account, list an item, and other people can find it.",
+      "stories": ["US-01", "US-02", "US-04", "US-05", "US-08", "US-11"]
+    },
+    {
+      "number": 2,
+      "goal": "A borrower can ask for an item for specific dates and the lender can say yes or no, without double bookings.",
+      "stories": ["US-12", "US-13", "US-14", "US-16", "US-15"]
+    },
+    {
+      "number": 3,
+      "goal": "Close the lending loop (returns) and make listings easy to manage and find.",
+      "stories": ["US-17", "US-03", "US-06", "US-07", "US-09", "US-10"]
+    }
+  ],
+  "stories": [
+    {
+      "id": "US-01",
+      "title": "Register an account",
+      "role": "neighbour",
+      "want": "to create an account with my email, a password and a display name",
+      "benefit": "I can lend and borrow items",
+      "points": 3,
+      "priority": "Must",
+      "acceptance": [
+        "Given I am signed out, when I submit a valid email, a password of at least 8 characters and a display name, then my account is created and I am signed in (or asked to confirm my email).",
+        "Given I submit an email that is already registered, then I see an error and no second account is created.",
+        "Given I leave the display name empty or the password is shorter than 8 characters, then I see a validation message and nothing is sent to the server.",
+        "Given my account is created, then a profile with my display name exists."
+      ],
+      "tasks": [
+        ["DB", "profile created by trigger on sign-up (migration)"],
+        ["API", "sign-up server action with validation"],
+        ["UI", "sign-up page and form errors"],
+        ["Test", "unit tests for sign-up validation"]
+      ]
+    },
+    {
+      "id": "US-02",
+      "title": "Log in",
+      "role": "registered user",
+      "want": "to log in with my email and password",
+      "benefit": "I can reach my items and requests",
+      "points": 2,
+      "priority": "Must",
+      "acceptance": [
+        "Given I have an account, when I enter the correct email and password, then I am signed in and see my name in the header.",
+        "Given I enter a wrong password, then I see \"Invalid email or password\" and stay on the login page.",
+        "Given I open a page that needs an account while signed out, then I am sent to the login page and returned to that page after logging in."
+      ],
+      "tasks": [
+        ["API", "login server action"],
+        ["UI", "login page and header user menu"],
+        ["API", "requireUser() helper with redirect back"],
+        ["Test", "unit tests for redirect target sanitising"]
+      ]
+    },
+    {
+      "id": "US-03",
+      "title": "Edit my profile",
+      "role": "registered user",
+      "want": "to change my display name and neighbourhood area",
+      "benefit": "borrowers know who and roughly where I am",
+      "points": 2,
+      "priority": "Should",
+      "acceptance": [
+        "Given I am logged in, when I save a new display name and area, then the new values are shown on my profile and on my item pages.",
+        "Given I clear the display name, then I see a validation error and the old name is kept.",
+        "Given I am another user, then I cannot change someone else's profile (enforced by Row Level Security)."
+      ],
+      "tasks": [
+        ["API", "update profile server action"],
+        ["UI", "profile page with form"],
+        ["Test", "unit tests for profile validation"]
+      ]
+    },
+    {
+      "id": "US-04",
+      "title": "Log out",
+      "role": "registered user",
+      "want": "to log out",
+      "benefit": "nobody else can use my account on a shared device",
+      "points": 1,
+      "priority": "Must",
+      "acceptance": [
+        "Given I am logged in, when I press \"Log out\", then my session ends and I am sent to the home page.",
+        "Given I have logged out, when I open \"My items\", then I am sent to the login page."
+      ],
+      "tasks": [
+        ["API", "logout server action"],
+        ["UI", "log out button in header"]
+      ]
+    },
+    {
+      "id": "US-05",
+      "title": "List an item",
+      "role": "lender",
+      "want": "to list an item with a title, description, category, area and an optional photo",
+      "benefit": "neighbours can see what they can borrow from me",
+      "points": 5,
+      "priority": "Must",
+      "acceptance": [
+        "Given I am logged in, when I submit a title (1-100 characters), a description and a category, then the item is saved with me as the owner and I see its page.",
+        "Given I attach a JPEG, PNG or WebP image up to 5 MB, then it is uploaded to item-photos/<my user id>/ and shown on the item page.",
+        "Given I attach a file that is not an image or is larger than 5 MB, then I see an error and the item is not saved.",
+        "Given I am signed out, when I open \"List an item\", then I am sent to the login page."
+      ],
+      "tasks": [
+        ["DB", "items table, categories seed and item-photos bucket (migrations)"],
+        ["API", "create item server action with photo upload"],
+        ["UI", "new item form"],
+        ["Test", "unit tests for item and photo validation"]
+      ]
+    },
+    {
+      "id": "US-06",
+      "title": "Edit or delete my item",
+      "role": "lender",
+      "want": "to edit or delete items I listed",
+      "benefit": "my listings stay correct",
+      "points": 3,
+      "priority": "Should",
+      "acceptance": [
+        "Given I own an item, when I change its details and save, then the item page shows the new details.",
+        "Given I own an item, when I delete it and confirm, then it disappears from browsing and from \"My items\".",
+        "Given I do not own an item, then I see no edit or delete controls and the database refuses the change."
+      ],
+      "tasks": [
+        ["API", "update and delete item server actions"],
+        ["UI", "edit item page and delete confirmation"],
+        ["Test", "manual RLS check with a second account"]
+      ]
+    },
+    {
+      "id": "US-07",
+      "title": "Mark an item as unavailable",
+      "role": "lender",
+      "want": "to switch an item between available and unavailable",
+      "benefit": "I do not get requests while I need it myself",
+      "points": 2,
+      "priority": "Should",
+      "acceptance": [
+        "Given I own an item, when I mark it unavailable, then it shows an \"Unavailable\" badge and the request form is hidden.",
+        "Given an item is unavailable, when I mark it available again, then borrowers can request it again."
+      ],
+      "tasks": [
+        ["API", "toggle availability server action"],
+        ["UI", "availability toggle on My items and item page"]
+      ]
+    },
+    {
+      "id": "US-08",
+      "title": "Browse items",
+      "role": "neighbour",
+      "want": "to see all listed items, newest first",
+      "benefit": "I can discover what I could borrow",
+      "points": 3,
+      "priority": "Must",
+      "acceptance": [
+        "Given items exist, when I open the home page (signed in or not), then I see cards with photo, title, category, area and availability, newest first.",
+        "Given no items exist, then I see a friendly empty state with a link to list an item."
+      ],
+      "tasks": [
+        ["API", "items query with category and owner name"],
+        ["UI", "home page item grid and empty state"]
+      ]
+    },
+    {
+      "id": "US-09",
+      "title": "Search items by keyword",
+      "role": "borrower",
+      "want": "to search items by a word in the title or description",
+      "benefit": "I quickly find what I need",
+      "points": 2,
+      "priority": "Should",
+      "acceptance": [
+        "Given I type \"drill\" and search, then only items whose title or description contains \"drill\" (any letter case) are shown.",
+        "Given nothing matches, then I see \"No items match your search\" and a way to clear it.",
+        "Given I search, then the search term is kept in the URL so I can share the result."
+      ],
+      "tasks": [
+        ["API", "keyword filter with escaped ILIKE pattern"],
+        ["UI", "search box in the browse page"],
+        ["Test", "unit tests for search term sanitising"]
+      ]
+    },
+    {
+      "id": "US-10",
+      "title": "Filter items by category",
+      "role": "borrower",
+      "want": "to filter items by category",
+      "benefit": "I only see the kind of thing I am looking for",
+      "points": 2,
+      "priority": "Should",
+      "acceptance": [
+        "Given I pick the category \"Tools\", then only Tools items are shown.",
+        "Given I combine a category with a keyword, then both filters apply.",
+        "Given I pick \"All categories\", then the filter is removed."
+      ],
+      "tasks": [
+        ["API", "category filter"],
+        ["UI", "category select next to search"]
+      ]
+    },
+    {
+      "id": "US-11",
+      "title": "View item details",
+      "role": "borrower",
+      "want": "to open an item and see its full description, photo, category, area and lender name",
+      "benefit": "I can decide whether to ask for it",
+      "points": 2,
+      "priority": "Must",
+      "acceptance": [
+        "Given an item exists, when I open it, then I see title, photo, description, category, area, lender display name and availability.",
+        "Given the item id does not exist, then I see a \"not found\" page."
+      ],
+      "tasks": [
+        ["API", "item detail query"],
+        ["UI", "item detail page and not-found page"]
+      ]
+    },
+    {
+      "id": "US-12",
+      "title": "Request to borrow an item",
+      "role": "borrower",
+      "want": "to request an item for a start and end date",
+      "benefit": "the lender knows when I need it",
+      "points": 3,
+      "priority": "Must",
+      "acceptance": [
+        "Given I am logged in and the item is available and not mine, when I choose a start date (today or later) and an end date after it, then a pending request is created.",
+        "Given the end date is not after the start date, then I see an error (the database also rejects it).",
+        "Given the item is my own or unavailable, then the request form is not shown and the server refuses the request.",
+        "Given I am signed out, then I see \"Log in to request this item\"."
+      ],
+      "tasks": [
+        ["DB", "borrow_requests table with end_after_start check (migration)"],
+        ["API", "create request server action"],
+        ["UI", "date range form on item page"],
+        ["Test", "unit tests for date range validation"]
+      ]
+    },
+    {
+      "id": "US-13",
+      "title": "See incoming requests",
+      "role": "lender",
+      "want": "to see the requests for my items with borrower name, dates and status",
+      "benefit": "I can decide who gets my item",
+      "points": 3,
+      "priority": "Must",
+      "acceptance": [
+        "Given others requested my items, when I open \"Requests\", then I see an \"Incoming\" list with item, borrower, dates and status, pending ones first.",
+        "Given I have no incoming requests, then I see an empty state.",
+        "Given I am not the lender, then I cannot see those requests (Row Level Security)."
+      ],
+      "tasks": [
+        ["API", "incoming requests query"],
+        ["UI", "requests page - incoming tab"]
+      ]
+    },
+    {
+      "id": "US-14",
+      "title": "Approve or reject a request",
+      "role": "lender",
+      "want": "to approve or reject a pending request",
+      "benefit": "the borrower knows whether they get the item",
+      "points": 3,
+      "priority": "Must",
+      "acceptance": [
+        "Given a pending request for my item, when I approve it, then its status becomes \"approved\".",
+        "Given a pending request for my item, when I reject it, then its status becomes \"rejected\".",
+        "Given a request that is not pending, then approve and reject are not offered and the server refuses them.",
+        "Given I am the borrower, then I cannot approve my own request."
+      ],
+      "tasks": [
+        ["API", "status transition rules (domain module)"],
+        ["API", "approve / reject server action"],
+        ["UI", "approve and reject buttons"],
+        ["Test", "unit tests for every status transition"]
+      ]
+    },
+    {
+      "id": "US-15",
+      "title": "Track and cancel my requests",
+      "role": "borrower",
+      "want": "to see the status of my requests and cancel a pending one",
+      "benefit": "I know where I stand and can change my mind",
+      "points": 3,
+      "priority": "Should",
+      "acceptance": [
+        "Given I made requests, when I open \"Requests\", then I see an \"Outgoing\" list with item, lender, dates and status.",
+        "Given one of my requests is pending, when I cancel it, then its status becomes \"cancelled\".",
+        "Given a request is approved, rejected or returned, then I cannot cancel it."
+      ],
+      "tasks": [
+        ["API", "outgoing requests query and cancel action"],
+        ["UI", "requests page - outgoing tab"],
+        ["Test", "unit tests for borrower transitions"]
+      ]
+    },
+    {
+      "id": "US-16",
+      "title": "Prevent double booking",
+      "role": "lender",
+      "want": "the system to stop me approving two loans of the same item with overlapping dates",
+      "benefit": "I never promise one item to two people",
+      "points": 3,
+      "priority": "Must",
+      "acceptance": [
+        "Given an approved loan for 10-12 May, when I try to approve another request for 11-14 May, then I see \"These dates overlap an approved loan\" and the request stays pending.",
+        "Given an approved loan for 10-12 May, when I approve a request for 13-15 May, then it is approved.",
+        "Given a request overlaps an approved loan, then the incoming list warns me before I press approve."
+      ],
+      "tasks": [
+        ["DB", "exclusion constraint no_overlapping_approved_loans (migration)"],
+        ["API", "map constraint error 23P01 to a friendly message"],
+        ["UI", "overlap warning in incoming list"],
+        ["Test", "unit tests for date overlap"]
+      ]
+    },
+    {
+      "id": "US-17",
+      "title": "Mark an item as returned",
+      "role": "lender",
+      "want": "to mark an approved loan as returned",
+      "benefit": "the item can be lent again and the history is correct",
+      "points": 2,
+      "priority": "Must",
+      "acceptance": [
+        "Given an approved loan of my item, when I press \"Mark as returned\", then its status becomes \"returned\".",
+        "Given a request that is not approved, then \"Mark as returned\" is not offered and the server refuses it.",
+        "Given I am the borrower, then I cannot mark the item as returned."
+      ],
+      "tasks": [
+        ["API", "returned transition"],
+        ["UI", "mark as returned button"],
+        ["Test", "unit tests for returned transition"]
+      ]
+    }
+  ]
+}

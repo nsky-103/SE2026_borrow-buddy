@@ -1,3 +1,4 @@
+# Runs on every pull request and on main. A green run is part of the Definition of Done.
 name: CI
 
 on:
@@ -5,35 +6,28 @@ on:
   push:
     branches: [main]
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   check:
-    name: Lint, type check and build
     runs-on: ubuntu-latest
     env:
-      # Placeholder values: the build does not connect to Supabase.
-      NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: placeholder
+      # Dummy values: the build does not talk to Supabase.
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-dummy-key
     steps:
       - uses: actions/checkout@v4
-
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Type check
-        # Generate Next.js route types (e.g. LayoutProps) before type checking.
-        run: npx next typegen && npx tsc --noEmit
-
-      - name: Build
-        run: npm run build
+      - run: npm ci
+      - name: Commit messages start with a story ID
+        if: github.event_name == 'pull_request'
+        run: |
+          bad=$(git log --format=%s origin/${{ github.base_ref }}..HEAD 2>/dev/null | grep -Ev '^(US-[0-9]{2}|Sprint [0-9]+|Merge)' || true)
+          if [ -n "$bad" ]; then echo "Commits without a US-XX prefix:"; echo "$bad"; exit 1; fi
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
