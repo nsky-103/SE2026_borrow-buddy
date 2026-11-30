@@ -12,7 +12,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "backlog:md": "node scripts/backlog.mjs md"
+    "backlog:md": "node scripts/backlog.mjs md",
+    "test:db": "bash scripts/test-db.sh"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
