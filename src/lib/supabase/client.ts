@@ -1,10 +1,14 @@
-import { createBrowserClient } from "@supabase/ssr";
-import type { Database } from "@/types/database";
+"use client";
 
-// Supabase client for Client Components ("use client").
+import { createBrowserClient } from "@supabase/ssr";
+import type { Database } from "@/lib/database.types";
+import { requireSupabaseEnv } from "./env";
+
+/**
+ * Supabase client for code that runs in the BROWSER
+ * (Client Components, e.g. an image-upload widget).
+ */
 export function createClient() {
-  return createBrowserClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-  );
+  const { url, key } = requireSupabaseEnv();
+  return createBrowserClient<Database>(url, key);
 }
