@@ -1,0 +1,147 @@
+import { cacheLife, cacheTag } from "next/cache";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Category, Condition } from "./constants";
+import type { Database } from "./database.types";
+import { AVATAR_BUCKET, ITEM_BUCKET, publicImageUrl } from "./storage";
+import { isSupabaseConfigured } from "./supabase/env";
+import { createPublicClient } from "./supabase/public";
+import type { Item } from "./types";
+
+/**
+ * Data access for listings. Pages call these functions instead of
+ * talking to the database directly.
+ */
+
+/** Items per page on the browse page (US-08). */
+export const PAGE_SIZE = 12;
+
+// ---------------------------------------------------------------------
+// Turning database rows into the Item shape the pages use
+// ---------------------------------------------------------------------
+const ITEM_SELECT = `
+  id, title, description, category, condition, area, status, max_days, instructions, is_sample, created_at,
+  lender:profiles!items_lender_id_fkey ( id, display_name, bio, area, avatar_path, created_at ),
+  item_images ( storage_path, position )
+` as const;
+
+type ItemRow = {
+  id: string;
+  title: string;
+  description: string;
+  category: Category;
+  condition: Condition;
+  area: string;
+  status: "active" | "paused" | "removed";
+  max_days: number | null;
+  instructions: string | null;
+  is_sample: boolean;
+  created_at: string;
+  lender: {
+    id: string;
+    display_name: string;
+    bio: string | null;
+    area: string | null;
+    avatar_path: string | null;
+    created_at: string;
+  } | null;
+  item_images: { storage_path: string; position: number }[] | null;
+};
+
+function rowToItem(row: ItemRow, onLoan: Map<string, string>): Item {
+  const due = onLoan.get(row.id) ?? null;
+  return {
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    category: row.category,
+    condition: row.condition,
+    area: row.area,
+    availability: row.status !== "active" ? "paused" : due ? "on_loan" : "available",
+    dueBack: due,
+    maxDays: row.max_days,
+    instructions: row.instructions,
+    images: [...(row.item_images ?? [])]
+      .sort((a, b) => a.position - b.position)
+      .map((img) => publicImageUrl(ITEM_BUCKET, img.storage_path))
+      .filter((u): u is string => Boolean(u)),
+    lender: {
+      id: row.lender?.id ?? "",
+      displayName: row.lender?.display_name ?? "Member",
+      bio: row.lender?.bio ?? null,
+      area: row.lender?.area ?? row.area,
+      avatarUrl: publicImageUrl(AVATAR_BUCKET, row.lender?.avatar_path),
+      memberSince: row.lender?.created_at ?? row.created_at,
+    },
+    createdAt: row.created_at,
+    isSample: row.is_sample,
+  };
+}
+
+/** Asks the database which of these items are on loan today. */
+async function loanMap(client: SupabaseClient<Database>, ids: string[]): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  const { data } = await client.rpc("items_on_loan", { p_item_ids: ids });
+  return new Map((data ?? []).map((r) => [r.item_id, r.due_back]));
+}
+
+// ---------------------------------------------------------------------
+// Cached public read (no login involved)
+// ---------------------------------------------------------------------
+
+/**
+ * All items that are open for borrowing, newest first.
+ * Items the lender marked unavailable (status "paused", US-07) or removed
+ * are not listed. Items on loan today are still listed, because they can
+ * be requested for later dates (US-12).
+ * The result is cached for a few minutes and shared by all visitors.
+ * Actions that change listings should call updateTag("items").
+ */
+async function fetchAvailableItems(): Promise<Item[]> {
+  "use cache";
+  cacheTag("items");
+  cacheLife("minutes");
+  if (!isSupabaseConfigured) return [];
+
+  const supabase = createPublicClient();
+  const { data, error } = await supabase
+    .from("items")
+    .select(ITEM_SELECT)
+    .eq("status", "active")
+    .order("created_at", { ascending: false })
+    .limit(500);
+  if (error) {
+    console.error("items query failed", error.message);
+    return [];
+  }
+
+  const rows = data as unknown as ItemRow[];
+  const onLoan = await loanMap(supabase, rows.map((r) => r.id));
+  return rows.map((r) => rowToItem(r, onLoan));
+}
+
+// ---------------------------------------------------------------------
+// What the pages call
+// ---------------------------------------------------------------------
+export type ItemPage = {
+  items: Item[];
+  page: number; // 1-based, always within 1..pageCount
+  pageCount: number; // at least 1
+  total: number;
+};
+
+/** Reads ?page= from the URL. Anything invalid becomes page 1. */
+export function parsePage(value: string | string[] | undefined): number {
+  const raw = Array.isArray(value) ? value[0] : value;
+  const page = Number(raw);
+  return Number.isInteger(page) && page > 0 ? page : 1;
+}
+
+/** One page of items that are open for borrowing (US-08). */
+export async function getAvailableItems(page = 1): Promise<ItemPage> {
+  const all = await fetchAvailableItems();
+  const total = all.length;
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const current = Math.min(Math.max(1, page), pageCount);
+  const start = (current - 1) * PAGE_SIZE;
+  return { items: all.slice(start, start + PAGE_SIZE), page: current, pageCount, total };
+}
