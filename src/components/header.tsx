@@ -42,6 +42,9 @@ async function UserMenu() {
   }
   return (
     <div className="flex flex-wrap items-center gap-4 text-sm">
+      <Link href="/requests" className="hover:underline">
+        Requests
+      </Link>
       <span className="font-medium" data-testid="current-user">
         {user.displayName}
       </span>
