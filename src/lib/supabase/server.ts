@@ -1,31 +1,41 @@
-import { createServerClient } from "@supabase/ssr";
+import "server-only";
+import { connection } from "next/server";
 import { cookies } from "next/headers";
-import type { Database } from "@/types/database";
+import { createServerClient } from "@supabase/ssr";
+import type { Database } from "@/lib/database.types";
+import { requireSupabaseEnv } from "./env";
 
-// Supabase client for Server Components, Server Functions and Route Handlers.
-// Create a new client for every request. Never share one between requests.
+/**
+ * Supabase client for code that runs on the SERVER
+ * (Server Components, Server Actions, Route Handlers).
+ *
+ * It reads the logged-in user's session from cookies, so database queries
+ * run "as that user" and Row Level Security applies to them.
+ * Create a new one per request — never share it between users.
+ */
 export async function createClient() {
+  const { url, key } = requireSupabaseEnv();
+  // connection() tells Next.js this only runs for a real request, never while
+  // pre-building pages. (The Supabase library reads the clock to check
+  // whether the login has expired, which can't happen ahead of time.)
+  await connection();
   const cookieStore = await cookies();
 
-  return createServerClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-        setAll(cookiesToSet) {
-          try {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options),
-            );
-          } catch {
-            // Called from a Server Component, where cookies cannot be set.
-            // Safe to ignore because src/proxy.ts refreshes the session.
-          }
-        },
+  return createServerClient<Database>(url, key, {
+    cookies: {
+      getAll() {
+        return cookieStore.getAll();
+      },
+      setAll(cookiesToSet) {
+        try {
+          cookiesToSet.forEach(({ name, value, options }) =>
+            cookieStore.set(name, value, options),
+          );
+        } catch {
+          // Server Components can't set cookies. That's fine: the proxy
+          // (src/proxy.ts) refreshes the session cookie on every request.
+        }
       },
     },
-  );
+  });
 }
