@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth";
 import { listIncoming } from "@/lib/data/requests";
 import { StatusBadge, formatRange } from "@/components/status-badge";
-import { allowedTransitions } from "@/lib/domain/requests";
+import { OVERLAP_MESSAGE, allowedTransitions, clashingRequestIds } from "@/lib/domain/requests";
 import { RequestActions } from "./request-actions";
 
 export const metadata: Metadata = { title: "Requests" };
@@ -23,6 +23,7 @@ export default function RequestsPage() {
 async function RequestLists() {
   const user = await requireUser("/requests");
   const incoming = await listIncoming(user.id);
+  const clashes = clashingRequestIds(incoming); // US-16 AC3
 
   return (
     <section aria-labelledby="incoming" className="flex flex-col gap-3">
@@ -42,6 +43,11 @@ async function RequestLists() {
                 <span className="text-sm text-zinc-600 dark:text-zinc-400">
                   {r.profiles?.display_name || "A neighbour"} · {formatRange(r.start_date, r.end_date)}
                 </span>
+                {clashes.has(r.id) && (
+                  <span className="text-xs font-medium text-amber-700 dark:text-amber-400" role="note">
+                    ⚠ {OVERLAP_MESSAGE}
+                  </span>
+                )}
               </div>
               <div className="flex flex-wrap items-center justify-end gap-3">
                 <StatusBadge status={r.status} />

@@ -59,3 +59,30 @@ export const REQUEST_STATUSES: readonly RequestStatus[] = ["pending", "approved"
 export function isRequestStatus(s: string): s is RequestStatus {
   return (REQUEST_STATUSES as readonly string[]).includes(s);
 }
+
+// US-16: two date ranges overlap if they share at least one day. Both ends are inclusive,
+// like daterange(start, end, '[]') in the no_overlapping_approved_loans constraint.
+export function rangesOverlap(a: DateRange, b: DateRange): boolean {
+  return a.start <= b.end && b.start <= a.end;
+}
+
+/** Pending requests that would clash with an approved loan of the same item. */
+export function clashingRequestIds(
+  requests: readonly { id: string; item_id: string; start_date: string; end_date: string; status: RequestStatus }[],
+): Set<string> {
+  const approved = requests.filter((r) => r.status === "approved");
+  return new Set(
+    requests
+      .filter((r) => r.status === "pending")
+      .filter((p) =>
+        approved.some(
+          (a) =>
+            a.item_id === p.item_id &&
+            rangesOverlap({ start: a.start_date, end: a.end_date }, { start: p.start_date, end: p.end_date }),
+        ),
+      )
+      .map((p) => p.id),
+  );
+}
+
+export const OVERLAP_MESSAGE = "These dates overlap an approved loan of this item.";

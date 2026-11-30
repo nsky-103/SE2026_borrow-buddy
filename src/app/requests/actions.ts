@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getUser } from "@/lib/auth";
-import { canTransition, isRequestStatus, validateDateRange, type Actor, type DateRangeField } from "@/lib/domain/requests";
+import { OVERLAP_MESSAGE, canTransition, isRequestStatus, validateDateRange, type Actor, type DateRangeField } from "@/lib/domain/requests";
 import { text, type FormState } from "@/lib/domain/form";
 
 // US-12: request to borrow an item.
@@ -72,5 +72,7 @@ export async function changeRequestStatus(_prev: FormState, formData: FormData):
 }
 
 function requestErrorMessage(code: string | undefined): string {
+  // US-16: 23P01 = exclusion_violation from the no_overlapping_approved_loans constraint.
+  if (code === "23P01") return OVERLAP_MESSAGE;
   return code === "23514" ? "That change is not allowed." : "Something went wrong. Try again.";
 }

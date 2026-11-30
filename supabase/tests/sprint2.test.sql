@@ -54,3 +54,18 @@ select test.ok((select status from public.borrow_requests where id = '20000000-0
 select test.throws($$update public.borrow_requests set status = 'rejected' where id = '20000000-0000-0000-0000-000000000001'$$,
   '23514', 'US-14 approved request cannot be rejected');
 call test.logout();
+
+-- US-16: no two approved loans of the same item may overlap (10-12 May is approved above).
+call test.login('00000000-0000-0000-0000-00000000000c');
+insert into public.borrow_requests (id, item_id, borrower_id, start_date, end_date) values
+  ('20000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000c', '2026-05-11', '2026-05-14'),
+  ('20000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000c', '2026-05-13', '2026-05-15');
+select test.ok(true, 'US-16 overlapping *pending* requests are allowed');
+call test.logout();
+call test.login('00000000-0000-0000-0000-00000000000a');
+select test.throws($$update public.borrow_requests set status = 'approved' where id = '20000000-0000-0000-0000-000000000002'$$,
+  '23P01', 'US-16 cannot approve a loan overlapping an approved one');
+update public.borrow_requests set status = 'approved' where id = '20000000-0000-0000-0000-000000000003';
+select test.ok((select status from public.borrow_requests where id = '20000000-0000-0000-0000-000000000003') = 'approved',
+  'US-16 can approve a loan right after an approved one');
+call test.logout();
