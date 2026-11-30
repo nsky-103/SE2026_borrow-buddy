@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
-import { validateSignUp, type SignUpField } from "@/lib/domain/auth";
+import { safeNextPath, validateLogin, validateSignUp, type LoginField, type SignUpField } from "@/lib/domain/auth";
 import { text, type FormState } from "@/lib/domain/form";
 
 // US-01: register.
@@ -38,4 +38,22 @@ export async function signUp(_prev: FormState<SignUpField>, formData: FormData):
     return { message: "Account created. Check your email and click the link to confirm it." };
   }
   redirect("/");
+}
+
+// US-02: log in.
+export async function login(_prev: FormState<LoginField>, formData: FormData): Promise<FormState<LoginField>> {
+  const result = validateLogin({
+    email: text(formData, "email"),
+    password: String(formData.get("password") ?? ""),
+  });
+  if (!result.ok) return { fieldErrors: result.fieldErrors };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword(result.value);
+  if (error) {
+    return {
+      error: error.code === "email_not_confirmed" ? "Confirm your email first." : "Invalid email or password.",
+    };
+  }
+  redirect(safeNextPath(text(formData, "next")));
 }
