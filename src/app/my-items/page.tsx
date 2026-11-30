@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/auth";
 import { listItems } from "@/lib/data/items";
 import { AvailabilityBadge } from "@/components/item-card";
 import { DeleteItemButton } from "@/components/delete-item-button";
+import { AvailabilityToggle } from "@/components/availability-toggle";
 
 export const metadata: Metadata = { title: "My items" };
 
@@ -45,6 +46,7 @@ async function MyItemList() {
             <AvailabilityBadge available={item.is_available} />
           </div>
           <div className="flex items-center gap-2">
+            <AvailabilityToggle id={item.id} available={item.is_available} />
             <Link href={`/items/${item.id}/edit`} className="rounded-lg px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800">
               Edit
             </Link>

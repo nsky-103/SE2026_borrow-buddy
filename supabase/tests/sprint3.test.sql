@@ -54,3 +54,23 @@ select test.ok(not exists (select 1 from public.items where id = '10000000-0000-
   'US-06 owner deletes item');
 select test.ok(not exists (select 1 from public.borrow_requests where item_id = '10000000-0000-0000-0000-000000000001'),
   'US-06 requests of a deleted item are removed');
+
+-- US-07: an unavailable item cannot be requested; available again -> it can.
+insert into public.items (id, owner_id, title, description, category_id) values
+  ('10000000-0000-0000-0000-000000000009', '00000000-0000-0000-0000-00000000000a', 'Ladder', '3m', 1);
+call test.login('00000000-0000-0000-0000-00000000000a');
+update public.items set is_available = false where id = '10000000-0000-0000-0000-000000000009';
+call test.logout();
+call test.login('00000000-0000-0000-0000-00000000000b');
+select test.throws($$insert into public.borrow_requests (item_id, borrower_id, start_date, end_date) values
+  ('10000000-0000-0000-0000-000000000009', '00000000-0000-0000-0000-00000000000b', '2026-07-01', '2026-07-02')$$,
+  '23514', 'US-07 unavailable item cannot be requested');
+call test.logout();
+call test.login('00000000-0000-0000-0000-00000000000a');
+update public.items set is_available = true where id = '10000000-0000-0000-0000-000000000009';
+call test.logout();
+call test.login('00000000-0000-0000-0000-00000000000b');
+insert into public.borrow_requests (item_id, borrower_id, start_date, end_date) values
+  ('10000000-0000-0000-0000-000000000009', '00000000-0000-0000-0000-00000000000b', '2026-07-01', '2026-07-02');
+select test.ok(true, 'US-07 item can be requested again when available');
+call test.logout();

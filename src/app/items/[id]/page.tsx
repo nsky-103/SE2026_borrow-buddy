@@ -7,6 +7,7 @@ import { AvailabilityBadge, ItemPhoto } from "@/components/item-card";
 import { today } from "@/lib/domain/requests";
 import { RequestForm } from "./request-form";
 import { DeleteItemButton } from "@/components/delete-item-button";
+import { AvailabilityToggle } from "@/components/availability-toggle";
 
 export default function ItemPage({ params }: PageProps<"/items/[id]">) {
   return (
@@ -45,6 +46,7 @@ async function ItemDetail({ params }: Pick<PageProps<"/items/[id]">, "params">) 
         {/* US-06 AC3: edit and delete are only shown to the owner. */}
         {isOwner && (
           <div className="flex items-center gap-2">
+            <AvailabilityToggle id={item.id} available={item.is_available} />
             <Link
               href={`/items/${item.id}/edit`}
               className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"

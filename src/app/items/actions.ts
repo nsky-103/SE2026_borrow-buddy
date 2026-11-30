@@ -119,3 +119,20 @@ async function removePhoto(supabase: Awaited<ReturnType<typeof createClient>>, u
   const path = photoPathFromUrl(url);
   if (path) await supabase.storage.from("item-photos").remove([path]);
 }
+
+// US-07: mark my item as available / unavailable.
+export async function setAvailability(formData: FormData) {
+  const id = text(formData, "id");
+  const user = await getUser();
+  if (!user) redirect("/login?next=/my-items");
+
+  const supabase = await createClient();
+  // RLS limits the update to the owner's own items.
+  await supabase
+    .from("items")
+    .update({ is_available: text(formData, "available") === "true" })
+    .eq("id", id)
+    .eq("owner_id", user.id);
+  revalidatePath("/my-items");
+  revalidatePath(`/items/${id}`);
+}
