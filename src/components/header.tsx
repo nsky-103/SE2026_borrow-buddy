@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getUser } from "@/lib/auth";
+import { logout } from "@/app/(auth)/actions";
 
 export function Header() {
   return (
@@ -44,6 +45,11 @@ async function UserMenu() {
       <span className="font-medium" data-testid="current-user">
         {user.displayName}
       </span>
+      <form action={logout}>
+        <button type="submit" className="text-zinc-600 hover:underline dark:text-zinc-400">
+          Log out
+        </button>
+      </form>
     </div>
   );
 }

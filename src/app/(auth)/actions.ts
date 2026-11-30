@@ -57,3 +57,10 @@ export async function login(_prev: FormState<LoginField>, formData: FormData): P
   }
   redirect(safeNextPath(text(formData, "next")));
 }
+
+// US-04: log out.
+export async function logout() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/");
+}
