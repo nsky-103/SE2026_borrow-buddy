@@ -49,12 +49,28 @@ A story is "Done" when:
 
 ## 7. Sprints
 - Sprint length: 3 days
-- Sprint planning: [TBD: day/time]
-- Daily scrum: [TBD: time and channel]
-- Sprint review & retrospective: [TBD: day/time]
+- Sprint planning: Everyone agrees on stories and tasks to be completed in every 3 days.
+- Daily scrum: Short daily reports where everyone mentions what they have done and what is their current problem.
+- Sprint review & retrospective: At the end of every sprint completed stories are examined by the team and reviewed against the acceptance criteria. After the review, team discusses what went well, what could be improved and what to do next.
 - Move any unfinished stories back to the backlog to plan them again later.
 
 ## 8. Roles
-- Product Owner: [TBD]
-- Scrum Master: [TBD]
-- QA (writes test cases from acceptance criteria): [TBD]
+- Product Owner: Maintains and prioritize the product backlog, review completed user stories and accepting completed works after sprint review
+- Scrum Master: Guide the meetings, help team follow the agreed development process, identifying and helping remove blockers, keeping everything organized
+- QA (writes test cases from acceptance criteria): Writing test cases for the acceptance criteria, testing new functionality, checking edge cases and validation, testing fixes for reported bugs and verifying completed stories that they meet the definition of done.
+- Developers: Implement assigned tasks, writing maintainable and readable code, keeping issues and board status updated, reviewing teammates pull requests, following the branch and commit conventions
+- User Tester: Testing application features based on user acceptance criteria, checking whether the application is easy to understand and navigate, identifying usability issues and bugs, testing common scenarios and edge cases, reporting bugs, providing overall feedback on the user experience
+
+## 9. Code quality and testing
+- Before opening a pull request, developers should run:
+```bash
+npm run lint
+npm run build
+```
+- Developers should also manually test the affected functionality locally and, where applicable, on the Vercel preview deployment.
+
+## 10. Enviroment and Security
+- Never commit .env.local or other files containing secrets.
+- Use .env.example to document required environment variables without exposing their values.
+- Supabase credentials and other sensitive configuration must be shared through a secure method rather than through GitHub.
+- Do not commit generated files, dependencies, or personal configuration unless required by the project.
