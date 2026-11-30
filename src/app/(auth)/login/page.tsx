@@ -9,7 +9,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <div className="mx-auto max-w-sm">
       <h1 className="mb-6 text-2xl font-bold">Log in</h1>
-      <Suspense fallback={<LoginForm next="/" />}>
+      <Suspense fallback={<p className="text-sm text-zinc-500">Loading…</p>}>
         <LoginFormWithNext searchParams={searchParams} />
       </Suspense>
     </div>
