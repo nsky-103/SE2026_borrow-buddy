@@ -2,10 +2,28 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-/** Previous / next links for a paged list. Page 1 uses the plain URL. */
-export function Pagination({ page, pageCount, basePath }: { page: number; pageCount: number; basePath: string }) {
+/**
+ * Previous / next links for a paged list. Page 1 uses the plain URL.
+ * `params` are extra URL parameters to keep on every link (for example the search text).
+ */
+export function Pagination({
+  page,
+  pageCount,
+  basePath,
+  params = {},
+}: {
+  page: number;
+  pageCount: number;
+  basePath: string;
+  params?: Record<string, string>;
+}) {
   if (pageCount <= 1) return null;
-  const href = (p: number) => (p === 1 ? basePath : `${basePath}?page=${p}`);
+  const href = (p: number) => {
+    const search = new URLSearchParams(params);
+    if (p > 1) search.set("page", String(p));
+    const qs = search.toString();
+    return qs ? `${basePath}?${qs}` : basePath;
+  };
 
   return (
     <nav aria-label="Pagination" className="flex items-center justify-center gap-3">
