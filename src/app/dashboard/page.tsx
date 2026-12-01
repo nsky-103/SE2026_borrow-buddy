@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/layout/page-header";
+import { IncomingRequests } from "@/components/requests/incoming-requests";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NeedsDatabase } from "@/components/shared/needs-database";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -10,13 +11,18 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata: Metadata = { title: "Dashboard" };
 
 // US-02 AC3: where users land after logging in.
-// More blocks (my items, my requests) are added by later stories.
+// US-15: incoming requests for my items. More blocks come with later stories.
 export default function DashboardPage() {
   return (
     <main id="main" className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-12 sm:px-6">
       <Suspense fallback={<Skeleton className="h-24 w-full max-w-xl" />}>
         <Greeting />
       </Suspense>
+      {isSupabaseConfigured && (
+        <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+          <IncomingRequests />
+        </Suspense>
+      )}
     </main>
   );
 }
