@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -16,9 +16,11 @@ import { createClient } from "@/lib/supabase/server";
  *   - sets status to 'returned'
  *   - once both parties have confirmed, status becomes 'completed'
  *
- * AC2 falls out for free: once status is no longer 'active', the item is
- * no longer on loan, so /explore and the item page show it as available
- * again (US-08 already filters on active loans).
+ * For AC2, calling revalidatePath on /explore is NOT enough — the item
+ * list and item page are cached with `cacheTag("items")` in
+ * src/lib/items.ts, and revalidatePath doesn't clear cache tags. We
+ * call updateTag("items") so the item reappears as available without
+ * waiting for the cacheLife("minutes") TTL.
  */
 
 export type ReturnState = {
@@ -49,11 +51,13 @@ export async function markAsReturned(
     return { status: "error", message: error.message, borrowingId };
   }
 
-  // Refresh pages that show active loans and item availability.
+  // Refresh pages that show active loans …
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/lending");
-  revalidatePath("/dashboard/my-requests");
-  revalidatePath("/explore");
+
+  // … and clear the shared items cache so /explore and /items/[id]
+  // show the item as available again (AC2). See comment above.
+  updateTag("items");
 
   // `data` is the new status: 'returned' (one side confirmed) or
   // 'completed' (both sides confirmed). Both are fine for the lender.

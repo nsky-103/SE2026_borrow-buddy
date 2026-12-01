@@ -12,7 +12,6 @@ export type ActiveLoan = {
   lenderConfirmed: boolean;
   borrowerConfirmed: boolean;
   borrowerName: string;
-  borrowerId: string;
   itemTitle: string;
   itemId: string;
 };
@@ -68,7 +67,7 @@ export function MarkReturnedButton({ loan }: { loan: ActiveLoan }) {
         </Button>
       </div>
       <p className="text-xs text-charcoal/60">
-        Click once the item is back in your hands. The borrower will be asked to confirm too.
+        Only click once the item is back in your hands. The borrower is then asked to confirm the return too.
       </p>
     </form>
   );

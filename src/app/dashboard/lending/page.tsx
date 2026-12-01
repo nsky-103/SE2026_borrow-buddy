@@ -3,8 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/layout/page-header";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NeedsDatabase } from "@/components/shared/needs-database";
+import { EmptyState } from "@/components/shared/states";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import { formatDayMonth } from "@/lib/format";
@@ -78,14 +80,27 @@ async function LendingList() {
       status: r.status as "active" | "returned",
       lenderConfirmed: Boolean(r.lender_confirmed_at),
       borrowerConfirmed: Boolean(r.borrower_confirmed_at),
+      // Keep borrower name but NOT a link — /members/[id] doesn't exist yet
+      // on main (will be added by its own story later).
       borrowerName: borrower?.display_name ?? "A member",
-      borrowerId: borrower?.id ?? "",
       itemTitle: item?.title ?? "Your item",
       itemId: item?.id ?? "",
     };
   });
 
-  if (loans.length === 0) return <EmptyState />;
+  if (loans.length === 0) {
+    return (
+      <EmptyState
+        title="Nothing is on loan right now"
+        description="When you approve a borrow request, the loan will appear here with a 'Mark as returned' button."
+        action={
+          <Button asChild variant="outline">
+            <Link href="/dashboard">Back to dashboard</Link>
+          </Button>
+        }
+      />
+    );
+  }
 
   return (
     <ul className="flex flex-col gap-4">
@@ -97,13 +112,7 @@ async function LendingList() {
           <header className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-xs font-semibold tracking-wide text-stone uppercase">
-                Lent to{" "}
-                <Link
-                  href={`/members/${l.borrowerId}`}
-                  className="text-forest underline-offset-4 hover:underline"
-                >
-                  {l.borrowerName}
-                </Link>
+                Lent to {l.borrowerName}
               </p>
               <h2 className="mt-1 text-lg font-semibold text-charcoal">
                 <Link
@@ -126,20 +135,3 @@ async function LendingList() {
   );
 }
 
-function EmptyState() {
-  return (
-    <div className="rounded-xl border border-dashed border-forest/20 bg-card px-6 py-10 text-center">
-      <p className="text-charcoal/80">Nothing is on loan right now.</p>
-      <p className="mt-2 text-sm text-charcoal/60">
-        When you approve a request on{" "}
-        <Link
-          href="/dashboard/requests"
-          className="font-semibold text-forest underline-offset-4 hover:underline"
-        >
-          Incoming requests
-        </Link>
-        , the loan appears here.
-      </p>
-    </div>
-  );
-}
