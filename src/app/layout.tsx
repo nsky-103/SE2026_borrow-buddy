@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "sonner";
+import { SiteHeader } from "@/components/layout/site-header";
 // Self-hosted fonts: bundled with the app instead of fetched from Google.
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/plus-jakarta-sans";
@@ -20,7 +21,8 @@ export const viewport: Viewport = {
 
 /**
  * The root layout wraps every page in the app.
- * Shared navigation and footer are added with the stories that need them.
+ * The site header (US-02) is shown on every page; more navigation is
+ * added with the stories that need it.
  */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -32,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
+        <SiteHeader />
         {children}
         <Toaster position="bottom-center" richColors closeButton />
       </body>
