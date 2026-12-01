@@ -31,6 +31,10 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Unit tests
+        # Pure logic only (src/**/*.test.ts), see vitest.config.mts.
+        run: npm test
+
       - name: Database security tests
         # Runs the Row Level Security tests on an in-memory Postgres (PGlite).
         # No Supabase project or keys needed.
