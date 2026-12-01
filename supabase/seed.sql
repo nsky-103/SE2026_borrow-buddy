@@ -54,6 +54,26 @@ begin
     (15, 'Sewing machine',            'Basic sewing machine with spare needles.',                   'other',           'fair',     'Karsikko')
   ) as t(n, title, description, category, condition, area);
 
+  -- 2b. 12 more games: with "Board game: Catan", a search for "game" finds 13 items,
+  --     more than one page of search results (US-09). Older than the items above.
+  insert into public.items (lender_id, title, description, category, condition, area, is_sample, created_at)
+  select v_lender, t.title, t.description, 'toys_games'::public.item_category, t.condition::public.item_condition,
+         t.area, true, now() - (t.n || ' hours')::interval
+  from (values
+    (21, 'Board game: Carcassonne',   'Tile-laying game for 2 to 5 players.',                       'good',     'Karsikko'),
+    (22, 'Board game: Ticket to Ride','Train route game, Europe map.',                              'like_new', 'Joensuu centre'),
+    (23, 'Board game: Pandemic',      'Cooperative game, all cards included.',                      'good',     'Niinivaara'),
+    (24, 'Board game: Dixit',         'Picture storytelling game for families.',                    'fair',     'Rantakylä'),
+    (25, 'Board game: Azul',          'Colourful tile game, quick to learn.',                       'new',      'Karsikko'),
+    (26, 'Board game: Scrabble',      'Classic word game in English.',                              'good',     'Joensuu centre'),
+    (27, 'Board game: Monopoly',      'Helsinki edition of the classic game.',                      'fair',     'Niinivaara'),
+    (28, 'Card game: Uno',            'Standard Uno deck in a tin box.',                            'good',     'Rantakylä'),
+    (29, 'Card game: Dobble',         'Fast matching game for 2 to 8 players.',                     'like_new', 'Karsikko'),
+    (30, 'Chess set',                 'Wooden chess game with folding board.',                      'good',     'Joensuu centre'),
+    (31, 'Party game: Codenames',     'Word game for teams of 4 or more.',                          'good',     'Niinivaara'),
+    (32, 'Video game controller',     'Wireless controller for PC and Xbox.',                       'good',     'Rantakylä')
+  ) as t(n, title, description, condition, area);
+
   -- 3. One paused item: must NOT appear in the browse list (US-07, US-08)
   insert into public.items (lender_id, title, description, category, condition, area, status, is_sample)
   values (v_lender, 'Paused: pressure washer', 'The lender marked this item unavailable.', 'tools', 'good', 'Joensuu centre', 'paused', true);
