@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PackageOpen } from "lucide-react";
+import { PackageOpen, SearchX } from "lucide-react";
 import { ItemCard } from "@/components/items/item-card";
 import { Pagination } from "@/components/items/pagination";
+import { SearchBar } from "@/components/items/search-bar";
 import { EmptyState } from "@/components/shared/states";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getAvailableItems, parsePage, PAGE_SIZE } from "@/lib/items";
+import { getAvailableItems, parsePage, parseQuery, PAGE_SIZE } from "@/lib/items";
 
 export const metadata: Metadata = {
   title: "Explore items",
@@ -15,9 +16,11 @@ export const metadata: Metadata = {
 type SearchParams = Record<string, string | string[] | undefined>;
 
 /**
- * /explore — browse all items that are open for borrowing (US-08).
- * The heading is static. The list depends on ?page=, so it is rendered
- * per request inside <Suspense> while the heading shows instantly.
+ * /explore — browse all items that are open for borrowing (US-08)
+ * and search them by keyword (?q=, US-09).
+ * The heading is static. The search box and the list depend on the URL, so they
+ * are rendered together per request inside <Suspense> while the heading shows
+ * instantly. The search box is not shown empty first, so text typed early is not lost.
  */
 export default function ExplorePage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   return (
@@ -35,7 +38,22 @@ export default function ExplorePage({ searchParams }: { searchParams: Promise<Se
 
 async function Results({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
-  const { items, page, pageCount, total } = await getAvailableItems(parsePage(sp.page));
+  const query = parseQuery(sp.q);
+  const { items, page, pageCount, total } = await getAvailableItems(parsePage(sp.page), query);
+  const searchBar = <SearchBar defaultValue={query} />;
+
+  if (total === 0 && query) {
+    return (
+      <div className="mt-6 flex flex-col gap-8">
+        {searchBar}
+        <EmptyState
+          icon={SearchX}
+          title={`No items match “${query}”`}
+          description="Check the spelling or try a different word."
+        />
+      </div>
+    );
+  }
 
   if (total === 0) {
     return (
@@ -49,7 +67,8 @@ async function Results({ searchParams }: { searchParams: Promise<SearchParams> }
   }
 
   return (
-    <div className="mt-8 flex flex-col gap-6">
+    <div className="mt-6 flex flex-col gap-6">
+      {searchBar}
       <p className="text-sm text-stone" aria-live="polite">
         <span className="font-bold text-charcoal tabular-nums">{total}</span> {total === 1 ? "item" : "items"}
       </p>
@@ -60,17 +79,20 @@ async function Results({ searchParams }: { searchParams: Promise<SearchParams> }
           </li>
         ))}
       </ul>
-      <Pagination page={page} pageCount={pageCount} basePath="/explore" />
+      <Pagination page={page} pageCount={pageCount} basePath="/explore" params={query ? { q: query } : {}} />
     </div>
   );
 }
 
 function ResultsSkeleton() {
   return (
-    <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading items">
-      {Array.from({ length: Math.min(PAGE_SIZE, 6) }).map((_, i) => (
-        <Skeleton key={i} className="h-80 rounded-xl" />
-      ))}
+    <div className="mt-6 flex flex-col gap-6" aria-busy="true" aria-label="Loading items">
+      <Skeleton className="h-11 w-full max-w-xl rounded-md" />
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: Math.min(PAGE_SIZE, 6) }).map((_, i) => (
+          <Skeleton key={i} className="h-80 rounded-xl" />
+        ))}
+      </div>
     </div>
   );
 }

@@ -94,25 +94,26 @@ async function loanMap(client: SupabaseClient<Database>, ids: string[]): Promise
 
 /**
  * All items that are open for borrowing, newest first.
+ * With `search` (a websearch-style query built by toSearchQuery), only items
+ * whose title or description match are returned (US-09). Matching uses the
+ * database's full-text index, so whole words match and word forms
+ * ("drills" / "drill") are treated as the same word.
  * Items the lender marked unavailable (status "paused", US-07) or removed
  * are not listed. Items on loan today are still listed, because they can
  * be requested for later dates (US-12).
  * The result is cached for a few minutes and shared by all visitors.
  * Actions that change listings should call updateTag("items").
  */
-async function fetchAvailableItems(): Promise<Item[]> {
+async function fetchAvailableItems(search = ""): Promise<Item[]> {
   "use cache";
   cacheTag("items");
   cacheLife("minutes");
   if (!isSupabaseConfigured) return [];
 
   const supabase = createPublicClient();
-  const { data, error } = await supabase
-    .from("items")
-    .select(ITEM_SELECT)
-    .eq("status", "active")
-    .order("created_at", { ascending: false })
-    .limit(500);
+  let request = supabase.from("items").select(ITEM_SELECT).eq("status", "active");
+  if (search) request = request.textSearch("search", search, { type: "websearch", config: "english" });
+  const { data, error } = await request.order("created_at", { ascending: false }).limit(500);
   if (error) {
     console.error("items query failed", error.message);
     return [];
@@ -167,9 +168,37 @@ export function parsePage(value: string | string[] | undefined): number {
   return Number.isInteger(page) && page > 0 ? page : 1;
 }
 
-/** One page of items that are open for borrowing (US-08). */
-export async function getAvailableItems(page = 1): Promise<ItemPage> {
-  const all = await fetchAvailableItems();
+/** Longest search text we accept from the URL. */
+const MAX_QUERY_LENGTH = 100;
+
+/** Reads ?q= from the URL: first value, trimmed and limited in length. Empty means "no search". */
+export function parseQuery(value: string | string[] | undefined): string {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return (raw ?? "").trim().slice(0, MAX_QUERY_LENGTH);
+}
+
+/** Most words of one search that are sent to the database. */
+const MAX_QUERY_WORDS = 10;
+
+/**
+ * Turns the typed text into a full-text query where any word may match (OR):
+ * "winter bike" becomes "winter or bike". Only letters and digits are kept,
+ * so quotes or a leading "-" cannot change the meaning of the query.
+ * Returns "" when nothing searchable is left (for example "!!!").
+ */
+function toSearchQuery(query: string): string {
+  const words = (query.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter((w) => w !== "or");
+  return words.slice(0, MAX_QUERY_WORDS).join(" or ");
+}
+
+/**
+ * One page of items that are open for borrowing (US-08).
+ * With a non-empty query, only items whose title or description contain at
+ * least one of the words are returned (US-09); `total` is then the number of matches.
+ */
+export async function getAvailableItems(page = 1, query = ""): Promise<ItemPage> {
+  const search = toSearchQuery(query);
+  const all = query && !search ? [] : await fetchAvailableItems(search);
   const total = all.length;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const current = Math.min(Math.max(1, page), pageCount);
