@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Category, Condition } from "./constants";
 import type { Database } from "./database.types";
+import { paginate, parsePage, type Page } from "./pagination";
 import { AVATAR_BUCKET, ITEM_BUCKET, publicImageUrl } from "./storage";
 import { isSupabaseConfigured } from "./supabase/env";
 import { createPublicClient } from "./supabase/public";
@@ -154,19 +155,10 @@ async function fetchItem(id: string): Promise<Item | null> {
 // ---------------------------------------------------------------------
 // What the pages call
 // ---------------------------------------------------------------------
-export type ItemPage = {
-  items: Item[];
-  page: number; // 1-based, always within 1..pageCount
-  pageCount: number; // at least 1
-  total: number;
-};
+export type ItemPage = Page<Item>;
 
-/** Reads ?page= from the URL. Anything invalid becomes page 1. */
-export function parsePage(value: string | string[] | undefined): number {
-  const raw = Array.isArray(value) ? value[0] : value;
-  const page = Number(raw);
-  return Number.isInteger(page) && page > 0 ? page : 1;
-}
+// parsePage lives in ./pagination (pure, unit tested) and is re-exported here.
+export { parsePage };
 
 /** Longest search text we accept from the URL. */
 const MAX_QUERY_LENGTH = 100;
@@ -199,11 +191,7 @@ function toSearchQuery(query: string): string {
 export async function getAvailableItems(page = 1, query = ""): Promise<ItemPage> {
   const search = toSearchQuery(query);
   const all = query && !search ? [] : await fetchAvailableItems(search);
-  const total = all.length;
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const current = Math.min(Math.max(1, page), pageCount);
-  const start = (current - 1) * PAGE_SIZE;
-  return { items: all.slice(start, start + PAGE_SIZE), page: current, pageCount, total };
+  return paginate(all, page, PAGE_SIZE);
 }
 
 /** One item for its detail page (US-11), or null if it doesn't exist or isn't listed. */
