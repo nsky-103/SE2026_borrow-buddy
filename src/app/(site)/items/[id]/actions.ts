@@ -1,12 +1,14 @@
 "use server";
 
 import { z } from "zod";
+import { todayInFinland } from "@/lib/format";
 import { isUuid } from "@/lib/items";
 import { createClient } from "@/lib/supabase/server";
 
 /**
  * US-12: Request an item for a date range.
  * AC1: start and end dates are required, and the end is not before the start.
+ *      The start date can't be in the past either.
  * AC2: the request is saved as pending.
  * AC3: the lender can see it.
  *
@@ -29,13 +31,20 @@ export type RequestState = {
 const isoDate = (required: string) =>
   z.string().min(1, required).pipe(z.iso.date("Enter a valid date."));
 
+/** The order checks below only run on real dates, so one bad field doesn't cause a second error. */
+const isDate = (value: string) => z.iso.date().safeParse(value).success;
+
 const requestSchema = z
   .object({
     startDate: isoDate("Start date is required."),
     endDate: isoDate("End date is required."),
   })
   // ISO dates (YYYY-MM-DD) compare correctly as text.
-  .refine((d) => d.endDate >= d.startDate, {
+  .refine((d) => !isDate(d.startDate) || d.startDate >= todayInFinland(), {
+    path: ["startDate"],
+    message: "The start date can't be in the past.",
+  })
+  .refine((d) => !isDate(d.startDate) || !isDate(d.endDate) || d.endDate >= d.startDate, {
     path: ["endDate"],
     message: "The end date can't be before the start date.",
   });
