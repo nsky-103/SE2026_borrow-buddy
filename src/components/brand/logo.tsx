@@ -15,15 +15,21 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ className, href = "/" }: { className?: string; href?: string }) {
+/**
+ * `compact`: on phones only the mark is shown (the name appears from tablet
+ * width up), so the site header has room for its links (#74).
+ */
+export function Logo({ className, href = "/", compact = false }: { className?: string; href?: string; compact?: boolean }) {
   return (
     <Link
       href={href}
-      className={cn("inline-flex items-center gap-2 rounded-md text-forest", className)}
+      className={cn("inline-flex shrink-0 items-center gap-2 rounded-md text-forest", className)}
       aria-label="Borrow Buddy home"
     >
       <LogoMark />
-      <span className="font-display text-xl font-bold tracking-tight">Borrow Buddy</span>
+      <span className={cn("font-display text-xl font-bold tracking-tight whitespace-nowrap", compact && "hidden sm:inline")}>
+        Borrow Buddy
+      </span>
     </Link>
   );
 }
