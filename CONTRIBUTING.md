@@ -1,4 +1,4 @@
-# Borrow Buddy – Development Rules (Draft)
+# Borrow Buddy – Development Rules
 
 ## 1. Issues and tasks
 
@@ -40,8 +40,8 @@
   - `Closes #<task issue number>`
   - What you changed and how to test it
   - Screenshots (if you changed the UI)
-- Get at least [TBD: 1] approval from a teammate before merging.
-- After getting approval, the PR author merges the code (Merge method: [TBD: squash merge]).
+- Get at least 1 approval from a teammate before merging.
+- After getting approval, the PR author merges the code.
 - Run the app locally and make sure it works before asking for a review.
 
 ## 6. Reviews
