@@ -92,16 +92,17 @@ begin
 
   -- 5. Requests from Test Borrower for Test Lender's items (US-15)
   --    Three pending ones must show on the lender's dashboard, soonest start date first:
-  --    Projector (tomorrow, 1 day), Cordless drill (in 2 days, 3 days), Camping tent (in 7 days, 4 days, with a message).
+  --    Snowshoes (tomorrow, 1 day), Speaker (in 2 days, 3 days), Camping tent (in 7 days, 4 days, with a message).
   --    The rejected and the cancelled request must NOT show.
+  --    Cordless drill and Projector are left without requests: the US-12 test cases request them.
   --    (Removed together with the items in step 1 the next time this file runs.)
   insert into public.borrowing_requests (item_id, borrower_id, lender_id, start_date, end_date, message, status, decided_at, created_at)
   select i.id, v_borrower, v_lender, current_date + r.from_day, current_date + r.to_day, r.message,
          r.status::public.request_status, case when r.status = 'pending' then null else now() end,
          now() - (r.hours_ago || ' hours')::interval
   from (values
-    ('Projector',          1,  1, null,                                   'pending',   1),
-    ('Cordless drill',     2,  4, null,                                   'pending',   3),
+    ('Snowshoes',          1,  1, null,                                   'pending',   1),
+    ('Speaker',            2,  4, null,                                   'pending',   3),
     ('Camping tent for 2', 7, 10, 'For a weekend trip to Koli. Thanks!',  'pending',   2),
     ('Stand mixer',        3,  5, null,                                   'rejected',  5),
     ('Ladder 3 m',         4,  6, null,                                   'cancelled', 4)
