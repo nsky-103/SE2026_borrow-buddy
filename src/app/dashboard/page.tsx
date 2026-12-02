@@ -19,6 +19,17 @@ export default function DashboardPage() {
       <Suspense fallback={<Skeleton className="h-24 w-full max-w-xl" />}>
         <Greeting />
       </Suspense>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Link
+          href="/items/new"
+          className="group rounded-2xl border border-charcoal/10 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+        >
+          <h2 className="text-xl font-semibold text-forest">Add An Item</h2>
+          <p className="mt-2 text-sm text-charcoal/70">
+            Share something you own and let others borrow it.
+          </p>
+        </Link>
+      </div>
       <Suspense fallback={<Skeleton className="h-10 w-48" />}>
         <RequestsLink />
       </Suspense>

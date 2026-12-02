@@ -9,11 +9,12 @@ import { RequestPanel } from "@/components/items/request-panel";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CATEGORIES, CONDITIONS, labelFor } from "@/lib/constants";
-import { formatDayMonth } from "@/lib/format";
+import { formatDayMonth, todayInFinland } from "@/lib/format";
 import { getItem } from "@/lib/items";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import type { Item } from "@/lib/types";
+import { RequestForm } from "./request-form";
 
 type Params = Promise<{ id: string }>;
 
@@ -81,7 +82,9 @@ async function ItemDetails({ params }: { params: Params }) {
           <Detail label="Pickup area">{item.area}</Detail>
         </dl>
 
-        <RequestPanel item={item} viewerId={viewerId} />
+        <RequestPanel item={item} viewerId={viewerId}>
+          <RequestForm itemId={item.id} today={todayInFinland()} />
+        </RequestPanel>
       </div>
     </div>
   );

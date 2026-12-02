@@ -69,6 +69,10 @@ ok(r.rows?.length === 1, "Full-text search finds 'drill' when searching 'drills'
 const d = (n) => { const x = new Date(); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
 r = await as(B, "select public.create_borrow_request($1,$2,$3,'Hi! For a shelf.') as id", [item, d(2), d(5)]);
 const reqB = r.rows?.[0]?.id; ok(!!reqB, "Borrower can request an item", r.error);
+r = await as(B, "select status, start_date::text as s, end_date::text as e from public.borrowing_requests where id = $1", [reqB]);
+ok(r.rows?.[0]?.status === "pending" && r.rows[0].s === d(2) && r.rows[0].e === d(5), "US-12: new request is saved as pending with the chosen dates", JSON.stringify(r.rows?.[0] ?? r.error));
+r = await as(A, "select borrower_id from public.borrowing_requests where id = $1", [reqB]);
+ok(r.rows?.[0]?.borrower_id === B, "US-12: lender can see the request for their item", r.error);
 r = await as(B, "select public.create_borrow_request($1,$2,$3)", [item, d(10), d(11)]);
 ok(r.error?.includes("already have a pending request"), "One pending request per item per borrower", r.error);
 r = await as(A, "select public.create_borrow_request($1,$2,$3)", [item, d(2), d(3)]);
@@ -77,6 +81,8 @@ r = await as(C, "select public.create_borrow_request($1,$2,$3)", [item, d(2), d(
 ok(r.error?.includes("up to 7 days"), "Max loan length is enforced", r.error);
 r = await as(C, "select public.create_borrow_request($1,$2,$3)", [item, d(-2), d(1)]);
 ok(r.error?.includes("past"), "Can't request dates in the past", r.error);
+r = await as(C, "select public.create_borrow_request($1,$2,$3)", [item, d(5), d(3)]);
+ok(r.error?.includes("on or after"), "US-12: end date can't be before the start date", r.error);
 r = await as(C, "select public.create_borrow_request($1,$2,$3)", [paused, d(2), d(3)]);
 ok(r.error?.includes("isn't available"), "Can't request a paused item", r.error);
 r = await as(C, "select public.create_borrow_request($1,$2,$3) as id", [item, d(4), d(6)]);
