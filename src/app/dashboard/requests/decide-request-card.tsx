@@ -5,7 +5,7 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { formatDayMonth } from "@/lib/format";
+import { formatDateRange } from "@/lib/format";
 import { approveRequest, rejectRequest, type DecisionState } from "./actions";
 
 export type PendingRequest = {
@@ -15,7 +15,6 @@ export type PendingRequest = {
   message: string | null;
   createdAt: string;
   borrowerName: string;
-  borrowerId: string;
   itemTitle: string;
   itemId: string;
 };
@@ -67,13 +66,7 @@ export function DecideRequestCard({ request }: { request: PendingRequest }) {
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="text-xs font-semibold tracking-wide text-stone uppercase">
-            Request from{" "}
-            <Link
-              href={`/members/${request.borrowerId}`}
-              className="text-forest underline-offset-4 hover:underline"
-            >
-              {request.borrowerName}
-            </Link>
+            Request from <span className="text-forest">{request.borrowerName}</span>
           </p>
           <h2 className="mt-1 text-lg font-semibold text-charcoal">
             <Link
@@ -85,7 +78,7 @@ export function DecideRequestCard({ request }: { request: PendingRequest }) {
           </h2>
         </div>
         <p className="text-sm text-charcoal/70">
-          {formatDayMonth(request.startDate)} – {formatDayMonth(request.endDate)}
+          {formatDateRange(request.startDate, request.endDate)}
         </p>
       </header>
 

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { messageFor } from "@/lib/db-errors";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -53,18 +54,14 @@ export async function approveRequest(
   });
 
   if (error) {
-    // The database's own error messages are already user-friendly
-    // ("This request has already been approved.", "The item is already
-    // booked for some of those dates.", etc.) — pass them through.
-    console.error("approve_request failed", error.code, error.message);
-    return { status: "error", message: error.message, requestId };
+    // The function's own messages are written for people ("This request has
+    // already been approved."); internal Postgres errors are hidden.
+    return { status: "error", message: messageFor(error.message, "approve_request"), requestId };
   }
 
-  // Refresh the dashboard pages that show request lists and loan lists,
-  // so the row leaves "pending" and appears under "lending".
+  // Refresh the pages that show pending requests (and the count badge).
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/requests");
-  revalidatePath("/dashboard/lending");
 
   return { status: "success", message: "Request approved.", requestId };
 }
@@ -86,8 +83,7 @@ export async function rejectRequest(
   });
 
   if (error) {
-    console.error("reject_request failed", error.code, error.message);
-    return { status: "error", message: error.message, requestId };
+    return { status: "error", message: messageFor(error.message, "reject_request"), requestId };
   }
 
   revalidatePath("/dashboard");

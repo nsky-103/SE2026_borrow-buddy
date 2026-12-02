@@ -56,7 +56,7 @@ async function RequestsList() {
         end_date,
         message,
         created_at,
-        borrower:profiles!borrowing_requests_borrower_id_fkey ( id, display_name ),
+        borrower:profiles!borrowing_requests_borrower_id_fkey ( display_name ),
         item:items!inner ( id, title )
       `,
     )
@@ -77,7 +77,6 @@ async function RequestsList() {
       message: r.message,
       createdAt: r.created_at,
       borrowerName: borrower?.display_name ?? "A member",
-      borrowerId: borrower?.id ?? "",
       itemTitle: item?.title ?? "Your item",
       itemId: item?.id ?? "",
     };
