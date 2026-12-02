@@ -50,7 +50,15 @@ async function Results({ searchParams }: { searchParams: Promise<SearchParams> }
     getAreas(),
   ]);
   const filtered = Boolean(query || category || area);
-  const searchBar = <SearchBar defaultValue={query} category={category} area={area} areas={areas} />;
+  const searchBar = (
+    <SearchBar
+      key={`${query}|${category ?? ""}|${area}`}
+      defaultValue={query}
+      category={category}
+      area={area}
+      areas={areas}
+    />
+  );
 
   if (total === 0 && filtered) {
     return (
