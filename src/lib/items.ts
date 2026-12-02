@@ -99,13 +99,14 @@ async function loanMap(client: SupabaseClient<Database>, ids: string[]): Promise
  * whose title or description match are returned (US-09). Matching uses the
  * database's full-text index, so whole words match and word forms
  * ("drills" / "drill") are treated as the same word.
+ * With `category`, only items in that category are returned (US-10).
  * Items the lender marked unavailable (status "paused", US-07) or removed
  * are not listed. Items on loan today are still listed, because they can
  * be requested for later dates (US-12).
  * The result is cached for a few minutes and shared by all visitors.
  * Actions that change listings should call updateTag("items").
  */
-async function fetchAvailableItems(search = ""): Promise<Item[]> {
+async function fetchAvailableItems(search = "", category: Category | null = null): Promise<Item[]> {
   "use cache";
   cacheTag("items");
   cacheLife("minutes");
@@ -113,6 +114,7 @@ async function fetchAvailableItems(search = ""): Promise<Item[]> {
 
   const supabase = createPublicClient();
   let request = supabase.from("items").select(ITEM_SELECT).eq("status", "active");
+  if (category) request = request.eq("category", category);
   if (search) request = request.textSearch("search", search, { type: "websearch", config: "english" });
   const { data, error } = await request.order("created_at", { ascending: false }).limit(500);
   if (error) {
@@ -157,8 +159,9 @@ async function fetchItem(id: string): Promise<Item | null> {
 // ---------------------------------------------------------------------
 export type ItemPage = Page<Item>;
 
-// parsePage lives in ./pagination (pure, unit tested) and is re-exported here.
+// parsePage and parseCategory are pure and unit tested; they are re-exported here.
 export { parsePage };
+export { parseCategory } from "./category-filter";
 
 /** Longest search text we accept from the URL. */
 const MAX_QUERY_LENGTH = 100;
@@ -187,10 +190,16 @@ function toSearchQuery(query: string): string {
  * One page of items that are open for borrowing (US-08).
  * With a non-empty query, only items whose title or description contain at
  * least one of the words are returned (US-09); `total` is then the number of matches.
+ * With a category, only items in that category are returned (US-10).
+ * A query and a category can be combined: both must match.
  */
-export async function getAvailableItems(page = 1, query = ""): Promise<ItemPage> {
+export async function getAvailableItems(
+  page = 1,
+  query = "",
+  category: Category | null = null,
+): Promise<ItemPage> {
   const search = toSearchQuery(query);
-  const all = query && !search ? [] : await fetchAvailableItems(search);
+  const all = query && !search ? [] : await fetchAvailableItems(search, category);
   return paginate(all, page, PAGE_SIZE);
 }
 
