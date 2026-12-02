@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Category, Condition } from "./constants";
+import { escapeLike, uniqueAreas } from "./item-filters";
 import type { Database } from "./database.types";
 import { paginate, parsePage, type Page } from "./pagination";
 import { AVATAR_BUCKET, ITEM_BUCKET, publicImageUrl } from "./storage";
@@ -99,14 +100,16 @@ async function loanMap(client: SupabaseClient<Database>, ids: string[]): Promise
  * whose title or description match are returned (US-09). Matching uses the
  * database's full-text index, so whole words match and word forms
  * ("drills" / "drill") are treated as the same word.
- * With `category`, only items in that category are returned (US-10).
+ * With `category`, only items in that category are returned, and with
+ * `area`, only items in that area (US-10). The area is compared without
+ * caring about upper and lower case, because lenders type it themselves.
  * Items the lender marked unavailable (status "paused", US-07) or removed
  * are not listed. Items on loan today are still listed, because they can
  * be requested for later dates (US-12).
  * The result is cached for a few minutes and shared by all visitors.
  * Actions that change listings should call updateTag("items").
  */
-async function fetchAvailableItems(search = "", category: Category | null = null): Promise<Item[]> {
+async function fetchAvailableItems(search: string, category: Category | null, area: string): Promise<Item[]> {
   "use cache";
   cacheTag("items");
   cacheLife("minutes");
@@ -115,6 +118,7 @@ async function fetchAvailableItems(search = "", category: Category | null = null
   const supabase = createPublicClient();
   let request = supabase.from("items").select(ITEM_SELECT).eq("status", "active");
   if (category) request = request.eq("category", category);
+  if (area) request = request.ilike("area", escapeLike(area));
   if (search) request = request.textSearch("search", search, { type: "websearch", config: "english" });
   const { data, error } = await request.order("created_at", { ascending: false }).limit(500);
   if (error) {
@@ -125,6 +129,24 @@ async function fetchAvailableItems(search = "", category: Category | null = null
   const rows = data as unknown as ItemRow[];
   const onLoan = await loanMap(supabase, rows.map((r) => r.id));
   return rows.map((r) => rowToItem(r, onLoan));
+}
+
+/**
+ * The areas of all items that are open for borrowing, for the area filter (US-10).
+ * Cached like the item list and refreshed by the same updateTag("items").
+ */
+async function fetchAreas(): Promise<string[]> {
+  "use cache";
+  cacheTag("items");
+  cacheLife("minutes");
+  if (!isSupabaseConfigured) return [];
+
+  const { data, error } = await createPublicClient().from("items").select("area").eq("status", "active");
+  if (error) {
+    console.error("areas query failed", error.message);
+    return [];
+  }
+  return uniqueAreas(data.map((r) => r.area));
 }
 
 /**
@@ -159,9 +181,17 @@ async function fetchItem(id: string): Promise<Item | null> {
 // ---------------------------------------------------------------------
 export type ItemPage = Page<Item>;
 
-// parsePage and parseCategory are pure and unit tested; they are re-exported here.
+// The URL parsers are pure and unit tested; they are re-exported here.
 export { parsePage };
-export { parseCategory } from "./category-filter";
+export { parseArea, parseCategory } from "./item-filters";
+
+/** The filters on /explore. Empty values mean "no filter". */
+export type ItemFilters = {
+  /** Keyword typed in the search box (US-09). */
+  query?: string;
+  category?: Category | null;
+  area?: string;
+};
 
 /** Longest search text we accept from the URL. */
 const MAX_QUERY_LENGTH = 100;
@@ -190,17 +220,21 @@ function toSearchQuery(query: string): string {
  * One page of items that are open for borrowing (US-08).
  * With a non-empty query, only items whose title or description contain at
  * least one of the words are returned (US-09); `total` is then the number of matches.
- * With a category, only items in that category are returned (US-10).
- * A query and a category can be combined: both must match.
+ * With a category or an area, only items in that category or area are
+ * returned (US-10). All filters can be combined: every one of them must match.
  */
 export async function getAvailableItems(
   page = 1,
-  query = "",
-  category: Category | null = null,
+  { query = "", category = null, area = "" }: ItemFilters = {},
 ): Promise<ItemPage> {
   const search = toSearchQuery(query);
-  const all = query && !search ? [] : await fetchAvailableItems(search, category);
+  const all = query && !search ? [] : await fetchAvailableItems(search, category, area);
   return paginate(all, page, PAGE_SIZE);
+}
+
+/** The areas people can filter by: those of items that are listed now (US-10). */
+export async function getAreas(): Promise<string[]> {
+  return fetchAreas();
 }
 
 /** One item for its detail page (US-11), or null if it doesn't exist or isn't listed. */
