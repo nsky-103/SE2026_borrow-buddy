@@ -5,12 +5,19 @@ import type { Item } from "@/lib/types";
 
 /**
  * Where borrowing starts on the item page (US-11).
- * - Logged-in users see the request button. Sending a request is US-12,
- *   so the button is disabled until then.
+ * - Logged-in users see the request form, passed in as `children` (US-12).
  * - Visitors see a link to log in, which brings them back to this item.
  * - The lender sees a note instead (you can't request your own item).
  */
-export function RequestPanel({ item, viewerId }: { item: Item; viewerId: string | null }) {
+export function RequestPanel({
+  item,
+  viewerId,
+  children,
+}: {
+  item: Item;
+  viewerId: string | null;
+  children?: React.ReactNode;
+}) {
   if (viewerId && viewerId === item.lender.id) {
     return (
       <div className="rounded-2xl border-2 border-forest/15 bg-fresh-soft/50 p-5">
@@ -35,12 +42,7 @@ export function RequestPanel({ item, viewerId }: { item: Item; viewerId: string 
 
       <div className="mt-5 flex flex-col gap-2">
         {viewerId ? (
-          <>
-            <Button size="lg" variant="secondary" className="w-full" disabled>
-              Request to borrow
-            </Button>
-            <p className="text-center text-xs text-white/70">Requests open soon.</p>
-          </>
+          children
         ) : (
           <Button asChild size="lg" className="w-full bg-tangerine text-charcoal hover:bg-[#f5b878]">
             <Link href={`/login?next=${encodeURIComponent(`/items/${item.id}`)}`}>Log in to request this item</Link>
