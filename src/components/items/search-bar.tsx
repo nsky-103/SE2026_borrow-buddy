@@ -5,14 +5,31 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { CATEGORIES, type Category } from "@/lib/constants";
 
 /**
- * SearchBar — a plain HTML GET form that sends people to /explore?q=...&category=...
- * The keyword (US-09) and the category (US-10) are sent together, so both filters apply.
- * "All categories" sends an empty value, which removes the category filter.
+ * SearchBar — a plain HTML GET form that sends people to
+ * /explore?q=...&category=...&area=...
+ * The keyword (US-09), the category and the area (US-10) are sent together,
+ * so all filters apply at once. "All categories" / "All areas" send an empty
+ * value, which removes that filter.
  * Because it is a normal form, it also works before JavaScript has loaded.
  */
-export function SearchBar({ defaultValue, category }: { defaultValue?: string; category?: Category | null }) {
+export function SearchBar({
+  defaultValue,
+  category,
+  area,
+  areas,
+}: {
+  defaultValue?: string;
+  category?: Category | null;
+  area?: string;
+  /** Choices for the area select. */
+  areas: string[];
+}) {
+  // An area from a shared link may not be in the list any more; keep it selectable.
+  const areaChoices = area && !areas.some((a) => a.toLowerCase() === area.toLowerCase()) ? [area, ...areas] : areas;
+  const selectedArea = areaChoices.find((a) => a.toLowerCase() === area?.toLowerCase()) ?? "";
+
   return (
-    <form action="/explore" role="search" className="flex w-full max-w-2xl flex-col gap-2 sm:flex-row">
+    <form action="/explore" role="search" className="flex w-full max-w-4xl flex-col gap-2 md:flex-row">
       <label htmlFor="item-search" className="sr-only">
         Search items
       </label>
@@ -31,11 +48,22 @@ export function SearchBar({ defaultValue, category }: { defaultValue?: string; c
       <label htmlFor="item-category" className="sr-only">
         Category
       </label>
-      <NativeSelect id="item-category" name="category" defaultValue={category ?? ""} className="sm:w-56">
+      <NativeSelect id="item-category" name="category" defaultValue={category ?? ""} className="md:w-52">
         <option value="">All categories</option>
         {CATEGORIES.map((c) => (
           <option key={c.value} value={c.value}>
             {c.label}
+          </option>
+        ))}
+      </NativeSelect>
+      <label htmlFor="item-area" className="sr-only">
+        Area
+      </label>
+      <NativeSelect id="item-area" name="area" defaultValue={selectedArea} className="md:w-48">
+        <option value="">All areas</option>
+        {areaChoices.map((a) => (
+          <option key={a} value={a}>
+            {a}
           </option>
         ))}
       </NativeSelect>
