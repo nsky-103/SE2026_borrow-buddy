@@ -89,5 +89,43 @@ begin
 
   insert into public.borrowings (request_id, item_id, borrower_id, lender_id, start_date, end_date, status)
   values (v_request, v_on_loan, v_borrower, v_lender, current_date - 1, current_date + 5, 'active');
+
+  -- 5. Test Borrower's requests in every status (US-14 "My requests").
+  --    Together with the e-bike loan above (approved), newest change first:
+  --    Azul (pending, 2 hours ago), Uno (cancelled request, 5 hours ago),
+  --    Dixit (rejected, 1 day ago), Scrabble (approved, then the loan was
+  --    cancelled, 2 days ago), Chess set (returned, 4 days ago).
+  --    Removed together with the items in step 1 the next time this file runs.
+  insert into public.borrowing_requests (item_id, borrower_id, lender_id, start_date, end_date, status, decided_at, created_at, updated_at)
+  select i.id, v_borrower, v_lender, current_date + r.from_day, current_date + r.to_day, r.status::public.request_status,
+         case when r.status = 'pending' then null else now() - r.changed end,
+         now() - r.changed - interval '1 hour', now() - r.changed
+  from (values
+    ('Board game: Azul',  3,  5, 'pending',   interval '2 hours'),
+    ('Card game: Uno',    4,  6, 'cancelled', interval '5 hours'),
+    ('Board game: Dixit', 2,  3, 'rejected',  interval '1 day')
+  ) as r(title, from_day, to_day, status, changed)
+  join public.items i on i.title = r.title and i.is_sample;
+
+  -- A loan that was cancelled before it started: the request and the loan are
+  -- both "cancelled". It must be listed once, not twice.
+  insert into public.borrowing_requests (item_id, borrower_id, lender_id, start_date, end_date, status, decided_at, created_at, updated_at)
+  select id, v_borrower, v_lender, current_date + 3, current_date + 4, 'cancelled', now() - interval '3 days', now() - interval '4 days', now() - interval '2 days'
+  from public.items where title = 'Board game: Scrabble' and is_sample
+  returning id into v_request;
+  insert into public.borrowings (request_id, item_id, borrower_id, lender_id, start_date, end_date, status, created_at, updated_at)
+  select v_request, item_id, borrower_id, lender_id, start_date, end_date, 'cancelled', now() - interval '3 days', now() - interval '2 days'
+  from public.borrowing_requests where id = v_request;
+
+  -- A loan that is over: returned and confirmed by both sides.
+  insert into public.borrowing_requests (item_id, borrower_id, lender_id, start_date, end_date, status, decided_at, created_at, updated_at)
+  select id, v_borrower, v_lender, current_date - 10, current_date - 7, 'approved', now() - interval '11 days', now() - interval '12 days', now() - interval '11 days'
+  from public.items where title = 'Chess set' and is_sample
+  returning id into v_request;
+  insert into public.borrowings (request_id, item_id, borrower_id, lender_id, start_date, end_date, status,
+                                 returned_at, lender_confirmed_at, borrower_confirmed_at, created_at, updated_at)
+  select v_request, item_id, borrower_id, lender_id, start_date, end_date, 'completed',
+         now() - interval '4 days', now() - interval '4 days', now() - interval '4 days', now() - interval '11 days', now() - interval '4 days'
+  from public.borrowing_requests where id = v_request;
 end;
 $$;
