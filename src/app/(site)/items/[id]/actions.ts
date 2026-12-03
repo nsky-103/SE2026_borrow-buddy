@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { messageFor } from "@/lib/db-errors";
 import { todayInFinland } from "@/lib/format";
 import { isUuid } from "@/lib/items";
 import { createClient } from "@/lib/supabase/server";
@@ -49,17 +50,6 @@ const requestSchema = z
     message: "The end date can't be before the start date.",
   });
 
-const GENERIC_ERROR = "Something went wrong. Please try again.";
-
-/** Database errors that are not meant for people (constraints, permissions) get a generic message. */
-function messageFor(dbMessage: string): string {
-  if (/violates|constraint|permission denied|row-level|function/i.test(dbMessage)) {
-    console.error("create_borrow_request failed", dbMessage);
-    return GENERIC_ERROR;
-  }
-  return dbMessage;
-}
-
 export async function requestItem(itemId: string, _prev: RequestState, formData: FormData): Promise<RequestState> {
   const values = {
     startDate: String(formData.get("startDate") ?? "").trim(),
@@ -87,7 +77,7 @@ export async function requestItem(itemId: string, _prev: RequestState, formData:
     p_end_date: parsed.data.endDate,
   });
   if (error) {
-    return { status: "error", message: messageFor(error.message), values };
+    return { status: "error", message: messageFor(error.message, "create_borrow_request"), values };
   }
 
   return { status: "success", message: "Request sent. The lender will see it in their requests." };

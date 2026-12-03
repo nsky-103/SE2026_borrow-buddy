@@ -3,6 +3,9 @@ const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "shor
 const monthYear = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
 
 export const formatDayMonth = (iso: string) => dayMonth.format(new Date(iso));
+/** "2 Dec – 5 Dec", or just "2 Dec" for a one-day loan. */
+export const formatDateRange = (startIso: string, endIso: string) =>
+  startIso === endIso ? formatDayMonth(startIso) : `${formatDayMonth(startIso)} – ${formatDayMonth(endIso)}`;
 export const formatMonthYear = (iso: string) => monthYear.format(new Date(iso));
 
 /**
